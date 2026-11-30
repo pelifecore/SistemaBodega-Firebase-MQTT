@@ -1,0 +1,175 @@
+package com.android.sistemabodegaappandroid;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Invariantes del inicio de estado y de la pantalla «Más» (UI v8).
+ *
+ * Igual que el resto de las pruebas de navegación, lee los archivos del
+ * proyecto como texto: corre en JVM, sin emulador ni keystore. Cada prueba fija
+ * una decisión del diseño para que no se pierda en el próximo refactor.
+ */
+public class InicioEstadoTest {
+
+    private static final String LAYOUT_INICIO = "activity_main.xml";
+    private static final String LAYOUT_MAS = "activity_mas.xml";
+
+    /** El inicio muestra las cuatro zonas del diseño, en orden. */
+    @Test
+    public void elInicioTieneLasZonasDelDiseno() throws IOException {
+        String layout = leer(buscarArchivo(LAYOUT_INICIO));
+
+        int reponer = layout.indexOf("@+id/tvTituloReponer");
+        int movimientos = layout.indexOf("@+id/tvTituloMovimientos");
+        int resumen = layout.indexOf("@+id/tvResumenConStock");
+        int aviso = layout.indexOf("@+id/avisoCalidadDatos");
+
+        assertTrue("Falta la cabecera con el logo", layout.contains("@+id/ivLogoMarca"));
+        assertTrue("Falta «Reponer hoy»", reponer > 0);
+        assertTrue("Falta «Movimientos de hoy»", movimientos > reponer);
+        assertTrue("El resumen va después de los movimientos", resumen > movimientos);
+        assertTrue("El aviso de calidad de datos va al final", aviso > resumen);
+    }
+
+    /** La barra inferior tiene cinco destinos y el escáner queda al centro. */
+    @Test
+    public void laBarraTieneCincoDestinosConElEscanerAlCentro() throws IOException {
+        String layout = leer(buscarArchivo(LAYOUT_INICIO));
+
+        String[] destinos = {"navProductos", "navMovimientos", "navEscanear",
+                "navInformes", "navMas"};
+        int anterior = -1;
+        for (String destino : destinos) {
+            int posicion = layout.indexOf("@+id/" + destino + "\"");
+            assertTrue("Falta el destino " + destino, posicion > anterior);
+            anterior = posicion;
+        }
+
+        assertEquals("El escáner va en el tercer lugar de cinco",
+                2, indexOf(destinos, "navEscanear"));
+        assertTrue("El escáner no usa el fondo circular",
+                layout.contains("@drawable/fondo_escanear"));
+    }
+
+    /** El destino activo se marca con primary_container, no con opacidad. */
+    @Test
+    public void elDestinoActivoUsaPrimaryContainer() throws IOException {
+        String mas = leer(buscarArchivo(LAYOUT_MAS));
+
+        int fondoMas = mas.indexOf("@+id/fondoNavMas");
+        assertTrue("«Más» no tiene fondo de destino", fondoMas > 0);
+        String bloque = mas.substring(fondoMas, Math.min(mas.length(), fondoMas + 400));
+        assertTrue("El destino activo debe pintarse con primary_container",
+                bloque.contains("@color/primary_container"));
+        assertFalse("La barra no debe apagar iconos con alfa",
+                layoutSinAlfa(mas));
+    }
+
+    /** Ningún layout nuevo escribe colores ni textos literales. */
+    @Test
+    public void losLayoutsUsanTokensYStrings() throws IOException {
+        for (String nombre : new String[]{LAYOUT_INICIO, LAYOUT_MAS}) {
+            String layout = leer(buscarArchivo(nombre));
+            assertFalse(nombre + " tiene colores en hexadecimal",
+                    Pattern.compile("\"#[0-9A-Fa-f]{3,8}\"").matcher(layout).find());
+
+            Matcher textos = Pattern.compile("android:text=\"([^\"]*)\"").matcher(layout);
+            while (textos.find()) {
+                String valor = textos.group(1);
+                assertTrue(nombre + " escribe texto literal: " + valor,
+                        valor.startsWith("@string/"));
+            }
+        }
+    }
+
+    /** El inicio se alimenta de la base real y respeta los permisos del rol. */
+    @Test
+    public void elInicioLeeLaBaseYRespetaPermisos() throws IOException {
+        String codigo = leer(buscarArchivo("MainActivity.java"));
+
+        assertTrue("Falta el stock bajo", codigo.contains("getProductosStockBajo()"));
+        assertTrue("Faltan los movimientos del día",
+                codigo.contains("getHistorialMovimientosGeneral("));
+        assertTrue("Faltan los conteos del inventario", codigo.contains("getAllProductos()"));
+        assertTrue("No cuenta los productos sin costo", codigo.contains("getPrecioCosto()"));
+        assertTrue("No filtra los movimientos por el día de hoy",
+                codigo.contains("startsWith(hoy)"));
+
+        assertTrue(codigo.contains("Permisos.PRODUCTOS"));
+        assertTrue(codigo.contains("Permisos.MOVIMIENTOS"));
+        assertTrue(codigo.contains("Permisos.INFORMES"));
+        assertTrue(codigo.contains("tienePermiso"));
+
+        assertTrue(codigo.contains("ProductosActivity"));
+        assertTrue(codigo.contains("Escanear") || codigo.contains("BarcodeScannerActivity"));
+        assertTrue(codigo.contains("MasActivity"));
+    }
+
+    /** «Más» existe, está declarada en el manifiesto y lleva el cierre de sesión. */
+    @Test
+    public void masActivityEstaRegistradaYCierraSesion() throws IOException {
+        Path actividad = buscarArchivo("MasActivity.java");
+        assertNotNull("No se encontró MasActivity", actividad);
+        String codigo = leer(actividad);
+
+        assertTrue(codigo.contains("logoutUser()"));
+        assertTrue(codigo.contains("MODULO_PROVEEDORES"));
+        assertTrue(codigo.contains("MODULO_CATEGORIAS"));
+        assertTrue(codigo.contains("MODULO_UBICACION"));
+        assertTrue(codigo.contains("MODULO_USUARIOS"));
+        assertTrue(codigo.contains("aplicarPermisosDeMas"));
+
+        String manifiesto = leer(buscarArchivo("AndroidManifest.xml"));
+        assertTrue("MasActivity no está declarada en el manifiesto",
+                manifiesto.contains(".ui.MasActivity"));
+    }
+
+    /** Las capturas nuevas se generan desde los layouts reales. */
+    @Test
+    public void seRenderizanInicioYMas() throws IOException {
+        String test = leer(buscarArchivo("RenderPantallasTest.java"));
+        assertTrue(test.contains("R.layout.activity_main"));
+        assertTrue(test.contains("R.layout.activity_mas"));
+        assertTrue(test.contains("\"02-inicio\""));
+        assertTrue(test.contains("\"10-mas\""));
+    }
+
+    private static boolean layoutSinAlfa(String layout) {
+        return layout.contains("android:alpha=\"0.");
+    }
+
+    private static int indexOf(String[] valores, String buscado) {
+        for (int i = 0; i < valores.length; i++) {
+            if (valores[i].equals(buscado)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static Path buscarArchivo(String nombre) throws IOException {
+        Path raiz = Paths.get("").toAbsolutePath();
+        try (java.util.stream.Stream<Path> rutas = Files.walk(raiz)) {
+            return rutas.filter(p -> p.getFileName().toString().equals(nombre))
+                    .findFirst()
+                    .orElseThrow(() -> new IOException("No se encontró " + nombre));
+        }
+    }
+
+    private static String leer(Path archivo) throws IOException {
+        return new String(Files.readAllBytes(archivo), StandardCharsets.UTF_8);
+    }
+}

@@ -281,4 +281,55 @@
     <string name="msg_no_puedes_quitarte_usuarios">No puedes quitarle el permiso de usuarios a tu propio rol sin otro administrador activo.</string>
     <string name="msg_no_puedes_borrar_tu_rol">No puedes eliminar el rol con el que estás trabajando.</string>
     <string name="aviso_cuenta_propia">Tu propia cuenta: no puedes cambiar tu rol ni desactivarla.</string>
+    <!-- UI v8: inicio de estado y pantalla «Más» -->
+    <string name="title_inicio">Bodega Express</string>
+    <string name="desc_logo_mercadito">Logo de Mercadito P&amp;P</string>
+    <string name="inicio_reponer_titulo">Reponer hoy · %1$d</string>
+    <string name="inicio_reponer_titulo_base">Reponer hoy</string>
+    <string name="inicio_quedan_unidades">Quedan %1$d unidades</string>
+    <string name="inicio_queda_una">Queda 1 unidad</string>
+    <string name="inicio_reponer_pastilla">Reponer</string>
+    <string name="inicio_reponer_vacio">Todo el stock está sobre el mínimo.</string>
+    <string name="inicio_movimientos_titulo">Movimientos de hoy</string>
+    <string name="inicio_movimientos_vacio">Todavía no hay movimientos hoy.</string>
+    <string name="inicio_entrada_titulo">Entrada de %1$s</string>
+    <string name="inicio_salida_titulo">Salida de %1$s</string>
+    <string name="inicio_mov_subtitulo">%1$s · %2$s</string>
+    <string name="inicio_mov_sin_documento">Sin documento</string>
+    <string name="inicio_mov_producto_desconocido">producto sin nombre</string>
+    <string name="inicio_cantidad_entrada">+%1$d</string>
+    <string name="inicio_cantidad_salida">−%1$d</string>
+    <string name="signo_mas">+</string>
+    <string name="signo_menos">−</string>
+    <string name="inicio_resumen_con_stock">Con stock</string>
+    <string name="inicio_resumen_critico">Stock crítico</string>
+    <string name="inicio_resumen_total">Productos</string>
+    <plurals name="inicio_aviso_sin_costo">
+        <item quantity="one">%1$d producto no tiene costo de compra cargado: los informes de valor salen incompletos.</item>
+        <item quantity="other">%1$d productos no tienen costo de compra cargado: los informes de valor salen incompletos.</item>
+    </plurals>
+    <string name="inicio_aviso_sin_costo_base">Hay productos sin costo de compra cargado.</string>
+    <!-- Glifos de la barra inferior: el diseño los usa como icono, no como texto. -->
+    <string name="icono_movimientos">⇅</string>
+    <string name="icono_informes">▦</string>
+    <string name="icono_mas">⋯</string>
+    <string name="icono_ajustes">⚙</string>
+    <string name="icono_siguiente">›</string>
+    <string name="icono_cerrar_sesion">→</string>
+    <string name="cero">0</string>
+    <string name="nav_productos">Productos</string>
+    <string name="nav_movimientos">Movimientos</string>
+    <string name="nav_escanear">Escanear</string>
+    <string name="nav_informes">Informes</string>
+    <string name="nav_mas">Más</string>
+
+    <!-- Pantalla «Más» -->
+    <string name="title_mas">Más</string>
+    <string name="mas_proveedores">Proveedores</string>
+    <string name="mas_categorias">Categorías</string>
+    <string name="mas_ubicacion">Ubicación de la empresa</string>
+    <string name="mas_usuarios">Usuarios y roles</string>
+    <string name="mas_ajustes">Ajustes</string>
+    <string name="mas_ajustes_pronto">Próximamente</string>
+    <string name="mas_cerrar_sesion">Cerrar sesión</string>
 </resources>

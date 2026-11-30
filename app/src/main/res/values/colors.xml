@@ -36,4 +36,6 @@
     <color name="borde_alerta">#EFC9CC</color>
     <color name="superficie_aviso">#FFF6DA</color>
     <color name="borde_aviso">#F0DD9A</color>
+    <!-- Texto del aviso de calidad de datos: marrón oscuro sobre el ámbar. -->
+    <color name="aviso_texto">#5C4A12</color>
 </resources>

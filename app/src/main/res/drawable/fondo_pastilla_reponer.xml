@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pastilla «Reponer»: superficie de alerta con borde suave y extremos
+     redondeados. El texto lo tiñe el layout con el token stock_critico. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/superficie_alerta" />
+    <corners android:radius="999dp" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/borde_alerta" />
+</shape>

@@ -38,6 +38,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ui.MasActivity"
+            android:exported="false"
+            android:label="@string/title_mas"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ui.admin.UserRoleAdminActivity"
             android:exported="false"
             android:label="@string/title_admin_users_roles"

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marca de la cabecera: disco blanco con anillo de acento de 2dp. El
+     ImageView que la usa lleva clipToOutline, así el logo queda recortado en
+     círculo por el contorno de este fondo, sin código de recorte. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/surface" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <stroke
+                android:width="2dp"
+                android:color="@color/accent" />
+        </shape>
+    </item>
+</layer-list>

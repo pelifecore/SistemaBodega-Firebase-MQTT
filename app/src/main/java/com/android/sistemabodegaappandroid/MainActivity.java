@@ -1,42 +1,90 @@
 package com.android.sistemabodegaappandroid;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
+import com.android.sistemabodegaappandroid.db.DatabaseHelper;
+import com.android.sistemabodegaappandroid.db.ProductoDao;
+import com.android.sistemabodegaappandroid.model.Movimiento;
+import com.android.sistemabodegaappandroid.model.Producto;
+import com.android.sistemabodegaappandroid.model.TipoMovimiento;
 import com.android.sistemabodegaappandroid.session.SessionManager;
+import com.android.sistemabodegaappandroid.ui.BarcodeScannerActivity;
+import com.android.sistemabodegaappandroid.ui.InformesActivity;
+import com.android.sistemabodegaappandroid.ui.MasActivity;
+import com.android.sistemabodegaappandroid.ui.UbicacionEmpresaActivity;
+import com.android.sistemabodegaappandroid.ui.admin.UserRoleAdminActivity;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.android.sistemabodegaappandroid.util.Permisos;
-import com.android.sistemabodegaappandroid.ui.admin.UserRoleAdminActivity;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
+
+/**
+ * Inicio de estado (UI v8).
+ *
+ * La pantalla ya no es una cuadrícula de accesos: responde «qué hago hoy».
+ * Arriba la marca, después los productos bajo el mínimo, los movimientos del
+ * día, las cifras del inventario y el aviso de calidad de datos. La navegación
+ * vive en la barra inferior de cinco destinos, con el escáner al centro.
+ *
+ * Las cifras salen de la base por {@link ProductoDao}: no hay datos de ejemplo
+ * ni totales calculados en el layout.
+ */
 public class MainActivity extends AppCompatActivity {
 
-    /** Desfase entre tarjetas en la entrada escalonada del panel. */
-    private static final long DESFASE_TARJETAS_MS = 60L;
+    /** Filas del inicio: tres productos a reponer y tres movimientos. */
+    private static final int MAX_FILAS = 3;
+
+    /** Formato del día de hoy, igual al que persiste {@link ProductoDao}. */
+    private static final String FORMATO_DIA = "yyyy-MM-dd";
+
+    /** Módulos de «Más» que abren una pantalla propia. */
+    public static final String MODULO_PROVEEDORES = "proveedores";
+    public static final String MODULO_CATEGORIAS = "categorias";
+    public static final String MODULO_UBICACION = "ubicacion";
+    public static final String MODULO_USUARIOS = "usuarios";
 
     private SessionManager sessionManager;
+    private ProductoDao productoDao;
 
-    private TextView tvWelcome;
-    private TextView tvUserFullName;
-    private TextView tvUsername;
-    private TextView tvUserRole;
-    private MaterialCardView btnAdminUsersRoles;
-    private MaterialCardView btnAdminCategorias;
-    private MaterialCardView btnAdminProductos;
-    private MaterialCardView btnAdminProveedores;
-    private MaterialCardView btnAdminInformes;
-    private MaterialCardView btnUbicacionEmpresa;
-    private MaterialButton btnLogout;
+    private TextView tvTituloReponer;
+    private TextView tvReponerVacio;
+    private TextView tvMovVacio;
+    private TextView tvResumenConStock;
+    private TextView tvResumenCritico;
+    private TextView tvResumenTotal;
+    private View avisoCalidadDatos;
+    private TextView tvAvisoCalidad;
+
+    private final View[] filasReponer = new View[MAX_FILAS];
+    private final TextView[] tvReponerNombre = new TextView[MAX_FILAS];
+    private final TextView[] tvReponerStock = new TextView[MAX_FILAS];
+
+    private final View[] filasMovimiento = new View[MAX_FILAS];
+    private final TextView[] tvMovIcono = new TextView[MAX_FILAS];
+    private final TextView[] tvMovTitulo = new TextView[MAX_FILAS];
+    private final TextView[] tvMovSub = new TextView[MAX_FILAS];
+    private final TextView[] tvMovCantidad = new TextView[MAX_FILAS];
+
+    // Destinos de la barra inferior. Conservan el nombre del acceso del panel
+    // anterior (btnAdmin*) porque son el mismo módulo, ahora como destino fijo.
+    private View btnAdminProductos;
+    private View btnAdminMovimientos;
+    private View btnAdminEscanear;
+    private View btnAdminInformes;
+    private View btnAdminMas;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,154 +105,271 @@ public class MainActivity extends AppCompatActivity {
         // Un solo lugar que aplica las areas seguras del sistema.
         EdgeToEdgeInsets.apply(this, findViewById(R.id.main));
 
-        tvWelcome = findViewById(R.id.tvWelcome);
-        tvUserFullName = findViewById(R.id.tvUserFullName);
-        tvUsername = findViewById(R.id.tvUsername);
-        tvUserRole = findViewById(R.id.tvUserRole);
-        btnAdminUsersRoles = findViewById(R.id.btnAdminUsersRoles);
-        btnAdminCategorias = findViewById(R.id.btnAdminCategorias);
-        btnAdminProductos = findViewById(R.id.btnAdminProductos);
-        btnAdminProveedores = findViewById(R.id.btnAdminProveedores);
-        btnAdminInformes = findViewById(R.id.btnAdminInformes);
-        btnUbicacionEmpresa = findViewById(R.id.btnUbicacionEmpresa);
-        btnLogout = findViewById(R.id.btnLogout);
+        productoDao = new ProductoDao(new DatabaseHelper(this));
 
-        cargarDatosSesion();
-
-        btnAdminUsersRoles.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, UserRoleAdminActivity.class);
-            startActivity(intent);
-        });
-
-        btnAdminCategorias.setOnClickListener(v -> {
-            Intent intent = new Intent(MainActivity.this, CategoriasActivity.class);
-            startActivity(intent);
-        });
-
-        // Los accesos de inventario ya son tarjetas del layout; acá se conectan
-        // con su pantalla igual que los dos accesos anteriores.
+        enlazarVistas();
         crearBotonesInventario();
-
-        // RF-27: el rol decide qué accesos ve el panel.
-        mostrarSegunPermiso(btnAdminUsersRoles, Permisos.USUARIOS);
-        mostrarSegunPermiso(btnAdminCategorias, Permisos.CATEGORIAS);
-        mostrarSegunPermiso(btnAdminProductos, Permisos.PRODUCTOS);
-        mostrarSegunPermiso(btnAdminProveedores, Permisos.PROVEEDORES);
-        mostrarSegunPermiso(btnAdminInformes, Permisos.INFORMES);
-        btnUbicacionEmpresa.setVisibility(View.VISIBLE);
-
-        btnLogout.setOnClickListener(v -> mostrarDialogoCerrarSesion());
-
-        // Primero se resuelve la visibilidad por permiso y después se anima: así
-        // la entrada escalonada no gasta desfase en tarjetas que el rol no ve.
-        aplicarFeedbackTactil(btnAdminUsersRoles);
-        aplicarFeedbackTactil(btnAdminCategorias);
-        aplicarFeedbackTactil(btnAdminProductos);
-        aplicarFeedbackTactil(btnAdminProveedores);
-        aplicarFeedbackTactil(btnAdminInformes);
-        aplicarFeedbackTactil(btnUbicacionEmpresa);
-        animarEntradaTarjetas();
-    }
-
-    /** Muestra u oculta un acceso del panel según los permisos del rol. */
-    private void mostrarSegunPermiso(View vista, String permiso) {
-        vista.setVisibility(sessionManager.tienePermiso(permiso) ? View.VISIBLE : View.GONE);
-    }
-
-    /** Conecta las tarjetas de productos, proveedores, informes y ubicación con su pantalla. */
-    private void crearBotonesInventario() {
-        btnAdminProductos.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, ProductosActivity.class)));
-        btnAdminProveedores.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, ProveedoresActivity.class)));
-        btnAdminInformes.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, com.android.sistemabodegaappandroid.ui.InformesActivity.class)));
-        btnUbicacionEmpresa.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, com.android.sistemabodegaappandroid.ui.UbicacionEmpresaActivity.class)));
-    }
-
-    /**
-     * Entrada escalonada de las tarjetas de menú: cada una sube 24dp mientras
-     * aparece, con 60 ms de desfase entre tarjetas. Solo se animan las que el
-     * rol ve; las ocultas no consumen turno.
-     */
-    private void animarEntradaTarjetas() {
-        MaterialCardView[] tarjetas = {
-                btnAdminUsersRoles,
-                btnAdminCategorias,
-                btnAdminProductos,
-                btnAdminProveedores,
-                btnAdminInformes,
-                btnUbicacionEmpresa
-        };
-        long desfase = 0L;
-        for (MaterialCardView tarjeta : tarjetas) {
-            if (tarjeta == null || tarjeta.getVisibility() != View.VISIBLE) {
-                continue;
-            }
-            tarjeta.setAlpha(0f);
-            tarjeta.setTranslationY(dpApx(24));
-            tarjeta.animate().alpha(1f).translationY(0f)
-                    .setStartDelay(desfase)
-                    .setDuration(280)
-                    .setInterpolator(new DecelerateInterpolator(1.4f))
-                    .start();
-            desfase += DESFASE_TARJETAS_MS;
-        }
-    }
-
-    /**
-     * Feedback táctil expresivo, igual al del listado de productos: la tarjeta
-     * se encoge levemente al presionar y vuelve con rebote al soltar. Devuelve
-     * false para no consumir el toque: el clic sigue llegando al listener.
-     */
-    private void aplicarFeedbackTactil(View vista) {
-        vista.setOnTouchListener((v, evento) -> {
-            int accion = evento.getActionMasked();
-            if (accion == MotionEvent.ACTION_DOWN) {
-                v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(80).start();
-            } else if (accion == MotionEvent.ACTION_UP || accion == MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(180)
-                        .setInterpolator(new OvershootInterpolator(1.6f)).start();
-            }
-            return false;
-        });
-    }
-
-    /** Convierte dp a píxeles con la densidad real del dispositivo. */
-    private int dpApx(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
+        aplicarPermisosDeLaBarra();
+        cargarInicio();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (sessionManager != null && sessionManager.isLoggedIn()) {
-            cargarDatosSesion();
+        // Al volver de productos o del escáner las cifras pueden haber cambiado:
+        // el inicio se relee en cada regreso en vez de quedar congelado.
+        if (productoDao != null && sessionManager != null && sessionManager.isLoggedIn()) {
+            cargarInicio();
         }
     }
 
-    private void cargarDatosSesion() {
-        String nombreCompleto = sessionManager.getNombreCompleto();
-        String username = sessionManager.getUsername();
-        String roleName = sessionManager.getRoleName();
+    /** Enlaza las filas repetidas del layout con sus arreglos de vistas. */
+    private void enlazarVistas() {
+        tvTituloReponer = findViewById(R.id.tvTituloReponer);
+        tvReponerVacio = findViewById(R.id.tvReponerVacio);
+        tvMovVacio = findViewById(R.id.tvMovVacio);
+        tvResumenConStock = findViewById(R.id.tvResumenConStock);
+        tvResumenCritico = findViewById(R.id.tvResumenCritico);
+        tvResumenTotal = findViewById(R.id.tvResumenTotal);
+        avisoCalidadDatos = findViewById(R.id.avisoCalidadDatos);
+        tvAvisoCalidad = findViewById(R.id.tvAvisoCalidad);
 
-        tvWelcome.setText("¡Bienvenido, " + nombreCompleto + "!");
-        tvUserFullName.setText(nombreCompleto);
-        tvUsername.setText("Usuario: @" + username);
-        tvUserRole.setText("Rol: " + (roleName.isEmpty() ? "Sin Rol" : roleName));
+        int[] idsFilaReponer = {R.id.filaReponer1, R.id.filaReponer2, R.id.filaReponer3};
+        int[] idsNombreReponer = {R.id.tvReponerNombre1, R.id.tvReponerNombre2,
+                R.id.tvReponerNombre3};
+        int[] idsStockReponer = {R.id.tvReponerStock1, R.id.tvReponerStock2,
+                R.id.tvReponerStock3};
+        int[] idsFilaMovimiento = {R.id.filaMov1, R.id.filaMov2, R.id.filaMov3};
+        int[] idsIconoMovimiento = {R.id.tvMovIcono1, R.id.tvMovIcono2, R.id.tvMovIcono3};
+        int[] idsTituloMovimiento = {R.id.tvMovTitulo1, R.id.tvMovTitulo2, R.id.tvMovTitulo3};
+        int[] idsSubMovimiento = {R.id.tvMovSub1, R.id.tvMovSub2, R.id.tvMovSub3};
+        int[] idsCantidadMovimiento = {R.id.tvMovCantidad1, R.id.tvMovCantidad2,
+                R.id.tvMovCantidad3};
+
+        for (int i = 0; i < MAX_FILAS; i++) {
+            filasReponer[i] = findViewById(idsFilaReponer[i]);
+            tvReponerNombre[i] = findViewById(idsNombreReponer[i]);
+            tvReponerStock[i] = findViewById(idsStockReponer[i]);
+            filasMovimiento[i] = findViewById(idsFilaMovimiento[i]);
+            tvMovIcono[i] = findViewById(idsIconoMovimiento[i]);
+            tvMovTitulo[i] = findViewById(idsTituloMovimiento[i]);
+            tvMovSub[i] = findViewById(idsSubMovimiento[i]);
+            tvMovCantidad[i] = findViewById(idsCantidadMovimiento[i]);
+        }
+
+        btnAdminProductos = findViewById(R.id.navProductos);
+        btnAdminMovimientos = findViewById(R.id.navMovimientos);
+        btnAdminEscanear = findViewById(R.id.navEscanear);
+        btnAdminInformes = findViewById(R.id.navInformes);
+        btnAdminMas = findViewById(R.id.navMas);
+    }
+
+    /** Conecta los destinos de la barra con su pantalla. */
+    private void crearBotonesInventario() {
+        btnAdminProductos.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, ProductosActivity.class)));
+        btnAdminMovimientos.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, InformesActivity.class)));
+        btnAdminEscanear.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, BarcodeScannerActivity.class)));
+        btnAdminInformes.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, InformesActivity.class)));
+        btnAdminMas.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, MasActivity.class)));
     }
 
     /**
-     * RF-02: Cerrar Sesión
-     * Permite al usuario autenticado cerrar su sesión actual de forma segura.
+     * RF-27: la barra solo ofrece los destinos que el rol tiene habilitados.
+     * «Más» queda siempre visible porque también lleva al cierre de sesión.
      */
-    private void mostrarDialogoCerrarSesion() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.btn_logout)
-                .setMessage(R.string.logout_confirmation)
-                .setPositiveButton(R.string.yes, (dialog, which) -> sessionManager.logoutUser())
-                .setNegativeButton(R.string.no, null)
-                .show();
+    private void aplicarPermisosDeLaBarra() {
+        mostrarSegunPermiso(btnAdminProductos, Permisos.PRODUCTOS);
+        mostrarSegunPermiso(btnAdminMovimientos, Permisos.MOVIMIENTOS);
+        mostrarSegunPermiso(btnAdminEscanear, Permisos.PRODUCTOS);
+        mostrarSegunPermiso(btnAdminInformes, Permisos.INFORMES);
+        btnAdminMas.setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * Muestra u oculta una vista según los permisos del rol en sesión.
+     *
+     * Es estático porque también lo consume «Más» para sus filas: la sesión se
+     * resuelve del contexto de la propia vista y la tabla de permisos queda en
+     * un solo lugar en vez de duplicarse por pantalla.
+     */
+    public static void mostrarSegunPermiso(View vista, String permiso) {
+        if (vista == null) {
+            return;
+        }
+        SessionManager sesion = new SessionManager(vista.getContext());
+        vista.setVisibility(sesion.tienePermiso(permiso) ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * Filas de «Más» que dependen de un permiso.
+     *
+     * Se resuelven acá y no en MasActivity para que el inicio y «Más» compartan
+     * la misma tabla de módulos; la ubicación de la empresa la ve cualquier
+     * usuario con sesión.
+     */
+    public static void aplicarPermisosDeMas(View btnAdminUsersRoles, View btnAdminCategorias,
+                                     View btnAdminProveedores, View btnUbicacionEmpresa) {
+        mostrarSegunPermiso(btnAdminUsersRoles, Permisos.USUARIOS);
+        mostrarSegunPermiso(btnAdminCategorias, Permisos.CATEGORIAS);
+        mostrarSegunPermiso(btnAdminProveedores, Permisos.PROVEEDORES);
+        if (btnUbicacionEmpresa != null) {
+            btnUbicacionEmpresa.setVisibility(View.VISIBLE);
+        }
+    }
+
+    /**
+     * Pantalla de cada módulo de «Más».
+     *
+     * La tabla vive junto a la de permisos para que agregar un módulo sea tocar
+     * un solo archivo: el inicio decide quién lo ve y esta tabla, a dónde va.
+     */
+    public static Intent intentDeModulo(Context contexto, String modulo) {
+        switch (modulo) {
+            case MODULO_PROVEEDORES:
+                return new Intent(contexto, ProveedoresActivity.class);
+            case MODULO_CATEGORIAS:
+                return new Intent(contexto, CategoriasActivity.class);
+            case MODULO_UBICACION:
+                return new Intent(contexto, UbicacionEmpresaActivity.class);
+            case MODULO_USUARIOS:
+                return new Intent(contexto, UserRoleAdminActivity.class);
+            default:
+                return null;
+        }
+    }
+
+    /** Lee el inventario y pinta las cuatro zonas del inicio. */
+    private void cargarInicio() {
+        List<Producto> productos = productoDao.getAllProductos();
+
+        int conStock = 0;
+        int criticos = 0;
+        int sinCosto = 0;
+        for (Producto producto : productos) {
+            if (producto.getStockActual() > producto.getStockMinimo()) {
+                conStock++;
+            } else if (producto.getStockActual() > 0) {
+                criticos++;
+            }
+            if (producto.getPrecioCosto() <= 0) {
+                sinCosto++;
+            }
+        }
+
+        tvResumenConStock.setText(String.valueOf(conStock));
+        tvResumenCritico.setText(String.valueOf(criticos));
+        tvResumenTotal.setText(String.valueOf(productos.size()));
+
+        pintarReponer(productoDao.getProductosStockBajo());
+        pintarMovimientos(productoDao.getHistorialMovimientosGeneral(0, null));
+        pintarAvisoCalidad(sinCosto);
+    }
+
+    /** Pinta hasta tres productos bajo el mínimo; el resto vive en Productos. */
+    private void pintarReponer(List<Producto> bajoMinimo) {
+        tvTituloReponer.setText(getString(R.string.inicio_reponer_titulo, bajoMinimo.size()));
+
+        for (int i = 0; i < MAX_FILAS; i++) {
+            if (i < bajoMinimo.size()) {
+                Producto producto = bajoMinimo.get(i);
+                filasReponer[i].setVisibility(View.VISIBLE);
+                tvReponerNombre[i].setText(producto.getNombre());
+                tvReponerStock[i].setText(producto.getStockActual() == 1
+                        ? getString(R.string.inicio_queda_una)
+                        : getString(R.string.inicio_quedan_unidades, producto.getStockActual()));
+            } else {
+                filasReponer[i].setVisibility(View.GONE);
+            }
+        }
+
+        tvReponerVacio.setVisibility(bajoMinimo.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Pinta hasta tres movimientos de hoy; el historial completo está en Informes. */
+    private void pintarMovimientos(List<Movimiento> historial) {
+        List<Movimiento> deHoy = new ArrayList<>();
+        String hoy = fechaDeHoy();
+        for (Movimiento movimiento : historial) {
+            if (movimiento.getFecha().startsWith(hoy)) {
+                deHoy.add(movimiento);
+                if (deHoy.size() == MAX_FILAS) {
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < MAX_FILAS; i++) {
+            if (i < deHoy.size()) {
+                pintarMovimiento(i, deHoy.get(i));
+            } else {
+                filasMovimiento[i].setVisibility(View.GONE);
+            }
+        }
+
+        tvMovVacio.setVisibility(deHoy.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Entrada en verde con «+»; salida en rojo con «−», como el prototipo. */
+    private void pintarMovimiento(int indice, Movimiento movimiento) {
+        boolean entrada = TipoMovimiento.ENTRADA.getValor().equalsIgnoreCase(movimiento.getTipo());
+
+        filasMovimiento[indice].setVisibility(View.VISIBLE);
+        tvMovIcono[indice].setBackgroundResource(
+                entrada ? R.drawable.fondo_circulo_entrada : R.drawable.fondo_circulo_salida);
+        tvMovIcono[indice].setText(entrada ? R.string.signo_mas : R.string.signo_menos);
+
+        String nombre = movimiento.getNombreProducto().isEmpty()
+                ? getString(R.string.inicio_mov_producto_desconocido)
+                : movimiento.getNombreProducto();
+        tvMovTitulo[indice].setText(getString(
+                entrada ? R.string.inicio_entrada_titulo : R.string.inicio_salida_titulo, nombre));
+
+        tvMovSub[indice].setText(getString(R.string.inicio_mov_subtitulo,
+                documentoLegible(movimiento), horaDe(movimiento.getFecha())));
+
+        tvMovCantidad[indice].setText(getString(
+                entrada ? R.string.inicio_cantidad_entrada : R.string.inicio_cantidad_salida,
+                movimiento.getCantidad()));
+        tvMovCantidad[indice].setTextColor(ContextCompat.getColor(this,
+                entrada ? R.color.stock_ok : R.color.stock_critico));
+    }
+
+    /** Documento del movimiento; si no se informó, se dice explícitamente. */
+    private String documentoLegible(Movimiento movimiento) {
+        if (!movimiento.getDocumento().isEmpty()) {
+            return movimiento.getDocumento();
+        }
+        if (!movimiento.getMotivo().isEmpty()) {
+            return movimiento.getMotivo();
+        }
+        return getString(R.string.inicio_mov_sin_documento);
+    }
+
+    /** Hora «HH:mm» de una fecha persistida como «yyyy-MM-dd HH:mm:ss». */
+    private String horaDe(String fecha) {
+        return fecha.length() >= 16 ? fecha.substring(11, 16) : fecha;
+    }
+
+    /** Aviso de calidad de datos: solo si hay productos sin costo de compra. */
+    private void pintarAvisoCalidad(int sinCosto) {
+        if (sinCosto <= 0) {
+            avisoCalidadDatos.setVisibility(View.GONE);
+            return;
+        }
+        avisoCalidadDatos.setVisibility(View.VISIBLE);
+        tvAvisoCalidad.setText(getResources()
+                .getQuantityString(R.plurals.inicio_aviso_sin_costo, sinCosto, sinCosto));
+    }
+
+    /** Fecha de hoy en UTC, igual que la clave de orden del historial. */
+    private String fechaDeHoy() {
+        SimpleDateFormat formato = new SimpleDateFormat(FORMATO_DIA, Locale.US);
+        formato.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return formato.format(new Date());
     }
 }

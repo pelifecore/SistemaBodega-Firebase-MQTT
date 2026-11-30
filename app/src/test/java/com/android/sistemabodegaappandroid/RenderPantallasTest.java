@@ -57,6 +57,13 @@ public class RenderPantallasTest {
         }
     }
 
+    private static void visibilidad(View raiz, int id, int vis) {
+        View v = raiz.findViewById(id);
+        if (v != null) {
+            v.setVisibility(vis);
+        }
+    }
+
     private void guardar(View root, String nombre) {
         int w = 780, h = 1688;
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
@@ -81,12 +88,61 @@ public class RenderPantallasTest {
         guardar(v, "01-login");
     }
 
+    /**
+     * Inicio de estado: lo que el usuario ve al entrar. Los textos son los del
+     * prototipo v8 para poder comparar captura contra diseño.
+     */
     @Test
-    public void panel() {
+    public void inicio() {
         View v = inflar(R.layout.activity_main);
-        texto(v, R.id.tvUserFullName, "Samuel Bugueño");
-        texto(v, R.id.tvUserRole, "Administrador");
-        guardar(v, "02-panel");
+
+        texto(v, R.id.tvTituloReponer, "Reponer hoy · 2");
+        texto(v, R.id.tvReponerNombre1, "Arroz granel 1 kg");
+        texto(v, R.id.tvReponerStock1, "Quedan 3 unidades");
+        texto(v, R.id.tvReponerNombre2, "Sal de mesa 1 kg");
+        texto(v, R.id.tvReponerStock2, "Queda 1 unidad");
+        visibilidad(v, R.id.filaReponer3, View.GONE);
+
+        texto(v, R.id.tvTituloMovimientos, "Movimientos de hoy");
+        texto(v, R.id.tvMovTitulo1, "Entrada de aceite vegetal");
+        texto(v, R.id.tvMovSub1, "Boleta 4512 · 09:41");
+        texto(v, R.id.tvMovCantidad1, "+12");
+        texto(v, R.id.tvMovTitulo2, "Salida de arroz granel");
+        texto(v, R.id.tvMovSub2, "Venta del día · 11:20");
+        texto(v, R.id.tvMovCantidad2, "−6");
+        // La segunda fila es una salida: círculo rojo, signo menos y cantidad en
+        // el rojo del token, como lo pinta MainActivity con datos reales.
+        texto(v, R.id.tvMovIcono2, "−");
+        View iconoSalida = v.findViewById(R.id.tvMovIcono2);
+        if (iconoSalida != null) {
+            iconoSalida.setBackgroundResource(R.drawable.fondo_circulo_salida);
+        }
+        View cantidadSalida = v.findViewById(R.id.tvMovCantidad2);
+        if (cantidadSalida != null) {
+            ((TextView) cantidadSalida).setTextColor(
+                    v.getContext().getColor(R.color.stock_critico));
+        }
+        visibilidad(v, R.id.filaMov3, View.GONE);
+
+        texto(v, R.id.tvResumenConStock, "24");
+        texto(v, R.id.tvResumenCritico, "5");
+        texto(v, R.id.tvResumenTotal, "31");
+
+        visibilidad(v, R.id.avisoCalidadDatos, View.VISIBLE);
+        texto(v, R.id.tvAvisoCalidad, "2 productos no tienen costo de compra cargado:"
+                + " los informes de valor salen incompletos.");
+
+        guardar(v, "02-inicio");
+    }
+
+    /** «Más»: los módulos de administración que salieron del inicio. */
+    @Test
+    public void mas() {
+        View v = inflar(R.layout.activity_mas);
+        texto(v, R.id.tvContadorProveedores, "7");
+        texto(v, R.id.tvContadorCategorias, "5");
+        texto(v, R.id.tvContadorUsuarios, "4");
+        guardar(v, "10-mas");
     }
 
     @Test
