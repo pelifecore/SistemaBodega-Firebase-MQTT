@@ -286,7 +286,21 @@ public class BarcodeScannerActivity extends AppCompatActivity {
      */
     private void abrirMovimiento(final Producto producto, final TipoMovimiento tipo) {
         new Thread(() -> {
-            final List<Proveedor> proveedores = proveedorDao.getAllProveedores();
+            final List<Proveedor> proveedores;
+            try {
+                proveedores = proveedorDao.getAllProveedores();
+            } catch (RuntimeException e) {
+                // Sin la lista no hay movimiento posible, pero la camara no
+                // puede quedar apagada: se avisa y se vuelve a leer.
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    Toast.makeText(this, R.string.msg_movimiento_error, Toast.LENGTH_LONG).show();
+                    reanudarEscaneo();
+                });
+                return;
+            }
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;

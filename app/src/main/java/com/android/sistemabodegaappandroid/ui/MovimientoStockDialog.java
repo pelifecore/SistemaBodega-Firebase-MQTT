@@ -99,6 +99,11 @@ public final class MovimientoStockDialog {
                                final AlRegistrarMovimiento callback,
                                final Runnable alCerrarSinRegistrar) {
         if (producto == null) {
+            // Sin producto no hay nada que registrar: el llamador igual tiene
+            // que enterarse para no quedarse esperando un aviso que no llega.
+            if (alCerrarSinRegistrar != null) {
+                alCerrarSinRegistrar.run();
+            }
             return;
         }
 

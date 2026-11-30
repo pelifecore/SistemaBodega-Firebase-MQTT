@@ -242,4 +242,16 @@ public class MovimientoStockDialogTest {
         assertTrue("guardar avisa al llamador", avisado[0]);
         assertFalse("guardar no es un cierre sin registrar", avisoDeCierre[0]);
     }
+
+    /** Sin producto no se abre nada, pero el llamador no puede quedar esperando. */
+    @Test
+    public void sinProductoAvisaElCierreAlLlamador() {
+        AppCompatActivity actividad = actividad();
+        final boolean[] avisoDeCierre = {false};
+
+        MovimientoStockDialog.mostrar(actividad, null, new ArrayList<>(), null, null,
+                TipoMovimiento.ENTRADA, null, () -> avisoDeCierre[0] = true);
+
+        assertTrue("sin producto hay que devolver el control igual", avisoDeCierre[0]);
+    }
 }
