@@ -210,4 +210,31 @@ public class RenderPantallasTest {
             return filas.length;
         }
     }
+
+
+    /** Escáner: es la pantalla que más se usa en la bodega. */
+    @Test
+    public void escaner() {
+        View v = inflar(R.layout.activity_barcode_scanner);
+        guardar(v, "07-escaner");
+    }
+
+    /** Panel del producto escaneado, con entrada y salida a la vista. */
+    @Test
+    public void productoEscaneado() {
+        View v = inflar(R.layout.dialog_producto_escaneado);
+        texto(v, R.id.tvEscaneadoNombre, "Aceite vegetal 1 L");
+        texto(v, R.id.tvEscaneadoSku, "SKU: ACE-001 · Código: 7801234567890");
+        texto(v, R.id.tvEscaneadoCategoria, "Categoría: Aceites");
+        texto(v, R.id.tvEscaneadoStock, "Stock Actual: 24 (Mínimo: 5)");
+        guardar(v, "08-producto-escaneado");
+    }
+
+    /** Diálogo de movimiento: la entrada registra proveedor y documento. */
+    @Test
+    public void movimiento() {
+        View v = inflar(R.layout.dialog_movimiento_stock);
+        texto(v, R.id.tvStockActualDialog, "Stock actual: 24");
+        guardar(v, "09-movimiento");
+    }
 }
