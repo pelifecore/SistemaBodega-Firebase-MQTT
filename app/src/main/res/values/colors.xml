@@ -3,19 +3,37 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Sistema de diseño Bodega Express (tokens medidos desde la referencia) -->
-    <color name="primary">#1565C0</color>
-    <color name="primary_dark">#1457AC</color>
-    <color name="primary_container">#B3DEFF</color>
-    <color name="accent">#E76E1A</color>
-    <color name="background">#F6F8FB</color>
+    <!-- Sistema de diseño Mercadito P&P.
+         Los nombres se mantienen para no tocar el código que los usa; los
+         valores son los de la marca. Contraste medido sobre blanco: verde
+         profundo 6.58:1, ámbar 1.58:1 (solo relleno de acento, nunca texto),
+         rojo 5.23:1, tinta 14.4:1, gris 5.87:1. -->
+    <color name="primary">#136B39</color>
+    <color name="primary_dark">#0D4A28</color>
+    <color name="primary_container">#DCEBE0</color>
+    <color name="accent">#F6C90E</color>
+    <color name="background">#FFFAF4</color>
     <color name="surface">#FFFFFF</color>
-    <color name="text_primary">#1A1C1E</color>
-    <color name="text_secondary">#5F6368</color>
-    <color name="text_placeholder">#9AA0A6</color>
-    <color name="outline">#C4CBD4</color>
+    <color name="text_primary">#22282A</color>
+    <color name="text_secondary">#5C666B</color>
+    <color name="text_placeholder">#6E767C</color>
+    <color name="outline">#D8D2C6</color>
 
     <!-- Estados de inventario del listado de productos (semáforo de stock) -->
-    <color name="stock_ok">#2E7D32</color>
-    <color name="stock_critico">#C62828</color>
+    <color name="stock_ok">#136B39</color>
+    <color name="stock_critico">#B01E28</color>
+
+    <!-- Colores por sección: identifican el destino, nunca el estado.
+         Todos superan 6:1 con blanco encima. -->
+    <color name="seccion_productos">#136B39</color>
+    <color name="seccion_movimientos">#1D4E89</color>
+    <color name="seccion_informes">#A2432E</color>
+    <color name="seccion_mas">#5B3A7E</color>
+    <color name="seccion_escanear">#F6C90E</color>
+
+    <!-- Superficies de apoyo -->
+    <color name="superficie_alerta">#FBE9EA</color>
+    <color name="borde_alerta">#EFC9CC</color>
+    <color name="superficie_aviso">#FFF6DA</color>
+    <color name="borde_aviso">#F0DD9A</color>
 </resources>

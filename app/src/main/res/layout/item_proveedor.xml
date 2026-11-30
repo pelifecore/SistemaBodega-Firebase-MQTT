@@ -57,7 +57,7 @@
             android:layout_marginTop="4dp"
             android:text="@string/btn_deshabilitar"
             android:textSize="13sp"
-            android:textColor="@color/accent"/>
+            android:textColor="@color/stock_critico"/>
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

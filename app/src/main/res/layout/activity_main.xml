@@ -499,7 +499,7 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="4dp"
                 android:text="@string/btn_logout"
-                android:textColor="@color/accent"
+                android:textColor="@color/stock_critico"
                 android:textSize="15sp" />
 
         </LinearLayout>

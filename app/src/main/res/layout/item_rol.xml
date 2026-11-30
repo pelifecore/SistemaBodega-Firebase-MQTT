@@ -62,7 +62,7 @@
             android:contentDescription="Eliminar"
             android:padding="6dp"
             android:src="@android:drawable/ic_menu_delete"
-            app:tint="@color/accent" />
+            app:tint="@color/primary" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
