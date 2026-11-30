@@ -162,6 +162,7 @@
     <string name="msg_cantidad_invalida">Ingrese una cantidad mayor que cero</string>
     <string name="msg_movimiento_ok">Movimiento de stock registrado</string>
     <string name="msg_movimiento_error">No se pudo registrar el movimiento: revise la cantidad</string>
+    <string name="msg_movimiento_escaneado_ok">%1$s actualizado. Escanee el siguiente producto</string>
     <string name="msg_stock_insuficiente">Stock insuficiente. Disponible: %1$d</string>
     <string name="msg_motivo_requerido">Indique el motivo de la salida</string>
     <!-- El movimiento queda auditado con el usuario de la sesión; si la sesión

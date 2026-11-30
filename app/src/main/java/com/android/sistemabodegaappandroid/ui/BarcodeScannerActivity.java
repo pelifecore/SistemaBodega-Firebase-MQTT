@@ -18,7 +18,11 @@ import com.android.sistemabodegaappandroid.ProductoFormActivity;
 import com.android.sistemabodegaappandroid.R;
 import com.android.sistemabodegaappandroid.db.DatabaseHelper;
 import com.android.sistemabodegaappandroid.db.ProductoDao;
+import com.android.sistemabodegaappandroid.db.ProveedorDao;
 import com.android.sistemabodegaappandroid.model.Producto;
+import com.android.sistemabodegaappandroid.model.Proveedor;
+import com.android.sistemabodegaappandroid.model.TipoMovimiento;
+import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.util.AccesoModulo;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.android.sistemabodegaappandroid.util.Permisos;
@@ -31,6 +35,8 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.journeyapps.barcodescanner.BarcodeCallback;
 import com.journeyapps.barcodescanner.BarcodeResult;
 import com.journeyapps.barcodescanner.DecoratedBarcodeView;
+
+import java.util.List;
 
 /**
  * Escáner de Código de Barras utilizando la Cámara Android (CU-07 / RF-20).
@@ -47,6 +53,8 @@ public class BarcodeScannerActivity extends AppCompatActivity {
 
     private DatabaseHelper dbHelper;
     private ProductoDao productoDao;
+    private ProveedorDao proveedorDao;
+    private SessionManager sessionManager;
 
     private TextInputEditText etCodigoManual;
     private TextInputLayout tilCodigoSimulado;
@@ -80,6 +88,8 @@ public class BarcodeScannerActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
         productoDao = new ProductoDao(dbHelper);
+        proveedorDao = new ProveedorDao(dbHelper);
+        sessionManager = new SessionManager(this);
         modoCaptura = getIntent().getBooleanExtra(EXTRA_MODO_CAPTURA, false);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbarBarcodeScanner);
@@ -239,25 +249,74 @@ public class BarcodeScannerActivity extends AppCompatActivity {
         tvCategoria.setText(getString(R.string.label_categoria, producto.getNombreCategoria() != null ? producto.getNombreCategoria() : getString(R.string.sin_categoria)));
         tvStock.setText("Stock Actual: " + producto.getStockActual() + " (Mínimo: " + producto.getStockMinimo() + ")");
 
-        btnEntrada.setOnClickListener(v -> {
+        // Entrada y Salida registran el movimiento sin cerrar el escáner; Ver
+        // detalle sigue abriendo el formulario del producto.
+        final boolean[] accionElegida = {false};
+        View.OnClickListener registrar = v -> {
+            accionElegida[0] = true;
             dialog.dismiss();
-            abrirFormularioYFinalizar(producto.getIdProducto());
-        });
-
-        btnSalida.setOnClickListener(v -> {
-            dialog.dismiss();
-            abrirFormularioYFinalizar(producto.getIdProducto());
-        });
+            abrirMovimiento(producto, tipoDeMovimiento(v.getId()));
+        };
+        btnEntrada.setOnClickListener(registrar);
+        btnSalida.setOnClickListener(registrar);
 
         btnDetalle.setOnClickListener(v -> {
+            accionElegida[0] = true;
             dialog.dismiss();
             abrirFormularioYFinalizar(producto.getIdProducto());
         });
 
-        // Si se cierra sin elegir, se vuelve a escuchar la cámara.
-        dialog.setOnDismissListener(d -> reanudarEscaneo());
+        // Si se cierra sin elegir, se vuelve a escuchar la cámara. Con un
+        // movimiento en curso queda en pausa hasta que se registre.
+        dialog.setOnDismissListener(d -> {
+            if (!accionElegida[0]) {
+                reanudarEscaneo();
+            }
+        });
 
         dialog.show();
+    }
+
+    /**
+     * Abre el diálogo de movimiento con el tipo ya elegido.
+     *
+     * Al guardar se avisa y se reanuda el escaneo en vez de cerrar la pantalla:
+     * el escáner queda listo para el siguiente producto. Los proveedores se
+     * consultan fuera del hilo principal, igual que en el listado.
+     */
+    private void abrirMovimiento(final Producto producto, final TipoMovimiento tipo) {
+        new Thread(() -> {
+            final List<Proveedor> proveedores = proveedorDao.getAllProveedores();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                MovimientoStockDialog.mostrar(this, producto, proveedores, productoDao,
+                        sessionManager, tipo, () -> {
+                            Toast.makeText(this,
+                                    getString(R.string.msg_movimiento_escaneado_ok, producto.getNombre()),
+                                    Toast.LENGTH_SHORT).show();
+                            reanudarEscaneo();
+                        },
+                        // Cancelar también devuelve el control: la cámara quedó
+                        // en pausa y sin esto la pantalla se quedaba muerta.
+                        this::reanudarEscaneo);
+            });
+        }).start();
+    }
+
+    /**
+     * Tipo de movimiento que corresponde a cada botón del panel del producto.
+     * null cuando el botón no registra stock (Ver detalle).
+     */
+    public static TipoMovimiento tipoDeMovimiento(int idBoton) {
+        if (idBoton == R.id.btnEscaneadoEntrada) {
+            return TipoMovimiento.ENTRADA;
+        }
+        if (idBoton == R.id.btnEscaneadoSalida) {
+            return TipoMovimiento.SALIDA;
+        }
+        return null;
     }
 
     private void abrirFormularioYFinalizar(int idProducto) {

@@ -64,6 +64,40 @@ public final class MovimientoStockDialog {
                                final List<Proveedor> proveedores, final ProductoDao productoDao,
                                final SessionManager sesion,
                                final AlRegistrarMovimiento callback) {
+        mostrar(actividad, producto, proveedores, productoDao, sesion, null, callback, null);
+    }
+
+    /**
+     * Igual que la versión anterior, pero con un tipo ya elegido por la pantalla
+     * que abre el diálogo (el escáner registra directo la entrada o la salida).
+     *
+     * @param tipoPreseleccionado ENTRADA deja el proveedor a la vista; SALIDA
+     *                            marca la salida y lo oculta. null conserva el
+     *                            comportamiento anterior (entrada por defecto).
+     */
+    public static void mostrar(final AppCompatActivity actividad, final Producto producto,
+                               final List<Proveedor> proveedores, final ProductoDao productoDao,
+                               final SessionManager sesion, final TipoMovimiento tipoPreseleccionado,
+                               final AlRegistrarMovimiento callback) {
+        mostrar(actividad, producto, proveedores, productoDao, sesion, tipoPreseleccionado,
+                callback, null);
+    }
+
+    /**
+     * Variante completa: además del aviso de éxito, recibe un aviso para cuando
+     * el diálogo se cierra sin registrar.
+     *
+     * El escáner la necesita: si el usuario cancela, la pantalla que lo abrió
+     * tiene que volver a encender la cámara, y sin este aviso se quedaba
+     * esperando un movimiento que nunca llegaba.
+     *
+     * @param alCerrarSinRegistrar se invoca solo si el diálogo se va sin guardar.
+     */
+    public static void mostrar(final AppCompatActivity actividad, final Producto producto,
+                               final List<Proveedor> proveedores, final ProductoDao productoDao,
+                               final SessionManager sesion, final TipoMovimiento tipoPreseleccionado,
+                               final AlRegistrarMovimiento callback,
+                               final Runnable alCerrarSinRegistrar) {
         if (producto == null) {
             return;
         }
@@ -86,8 +120,12 @@ public final class MovimientoStockDialog {
         // mercancía sale del almacén y no la entrega nadie.
         final List<Proveedor> proveedoresMovimiento = proveedores != null ? proveedores : new ArrayList<>();
         poblarSelectorProveedor(actividad, selectorProveedor, proveedoresMovimiento);
-        rbEntrada.setChecked(true);
-        contenedorProveedor.setVisibility(View.VISIBLE);
+        // El tipo puede venir elegido por la pantalla que abre el diálogo; si no,
+        // se mantiene ENTRADA como opción por defecto.
+        final boolean preseleccionSalida = tipoPreseleccionado == TipoMovimiento.SALIDA;
+        rbEntrada.setChecked(!preseleccionSalida);
+        rbSalida.setChecked(preseleccionSalida);
+        contenedorProveedor.setVisibility(preseleccionSalida ? View.GONE : View.VISIBLE);
         rgTipo.setOnCheckedChangeListener((group, checkedId) ->
                 contenedorProveedor.setVisibility(checkedId == R.id.rbSalida ? View.GONE : View.VISIBLE));
 
@@ -98,6 +136,18 @@ public final class MovimientoStockDialog {
                 .setPositiveButton(R.string.btn_confirmar_movimiento, null)
                 .setNegativeButton(R.string.cancel, null)
                 .create();
+
+        // Un solo lugar decide si el cierre fue con registro o sin él: la
+        // pantalla que abrió el diálogo necesita saberlo para no quedarse
+        // esperando (el escáner tiene la cámara en pausa hasta que vuelve).
+        final boolean[] seGuardo = {false};
+        if (alCerrarSinRegistrar != null) {
+            dialogo.setOnDismissListener(d -> {
+                if (!seGuardo[0]) {
+                    alCerrarSinRegistrar.run();
+                }
+            });
+        }
 
         dialogo.show();
 
@@ -139,6 +189,7 @@ public final class MovimientoStockDialog {
                     producto.getIdProducto(), cantidad, tipo, usuario, idProveedor, documento, motivo);
 
             if (registrado) {
+                seGuardo[0] = true;
                 Toast.makeText(actividad, R.string.msg_movimiento_ok, Toast.LENGTH_SHORT).show();
                 dialogo.dismiss();
                 if (callback != null) {
