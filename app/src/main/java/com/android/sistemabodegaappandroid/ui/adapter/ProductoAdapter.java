@@ -130,10 +130,19 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
         }
         holder.tvStockProducto.setBackgroundTintList(ResourcesCompat.getColorStateList(
                 holder.itemView.getResources(), colorPildora, null));
+        // El ámbar es un relleno de acento, no un fondo para texto blanco:
+        // blanco sobre #F6C90E mide 1.58:1. Con tinta sube a 9.45:1, así que
+        // el texto de la píldora cambia según el relleno. Verde y rojo siguen
+        // con blanco (6.58:1 y 6.86:1).
+        holder.tvStockProducto.setTextColor(ContextCompat.getColor(
+                holder.itemView.getContext(),
+                colorPildora == R.color.accent ? R.color.text_primary : R.color.white));
         etiqueta.setText(holder.itemView.getContext().getString(
                 sinStock ? R.string.stock_agotado : R.string.stock_bajo));
+        // La etiqueta va sobre la superficie blanca de la tarjeta: tinta
+        // (#22282A = 14.95:1) en vez de ámbar (1.58:1).
         etiqueta.setTextColor(ContextCompat.getColor(
-                holder.itemView.getContext(), stockBajo ? R.color.accent : R.color.text_primary));
+                holder.itemView.getContext(), R.color.text_primary));
         // La etiqueta solo complementa: con la píldora roja "Sin stock" el
         // texto ya está en la píldora, así que no se repite.
         etiqueta.setVisibility(!sinStock && stockBajo ? View.VISIBLE : View.GONE);
