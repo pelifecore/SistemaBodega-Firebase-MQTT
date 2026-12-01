@@ -437,5 +437,7 @@ public class RenderPantallasTest {
         guardar(inflar(R.layout.activity_proveedores), "12-proveedores");
         guardar(inflar(R.layout.activity_ubicacion_empresa), "13-ubicacion");
         guardar(inflar(R.layout.activity_user_role_admin), "14-usuarios-roles");
+        // Alta de proveedor con su pie fijo (Volver + Guardar) a la vista.
+        guardar(inflar(R.layout.activity_proveedor_form), "15-proveedor-form");
     }
 }

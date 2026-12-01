@@ -113,13 +113,23 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
+                    <!-- Contador como texto de apoyo, pegado al chevron: una
+                         sola affordance por fila. -->
                     <TextView
                         android:id="@+id/tvContadorProveedores"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
                         android:text="@string/cero"
                         android:textColor="@color/text_secondary"
-                        android:textSize="16sp" />
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -167,9 +177,17 @@
                         android:id="@+id/tvContadorCategorias"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
                         android:text="@string/cero"
                         android:textColor="@color/text_secondary"
-                        android:textSize="16sp" />
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -266,9 +284,17 @@
                         android:id="@+id/tvContadorUsuarios"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
                         android:text="@string/cero"
                         android:textColor="@color/text_secondary"
-                        android:textSize="16sp" />
+                        android:textSize="13sp" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

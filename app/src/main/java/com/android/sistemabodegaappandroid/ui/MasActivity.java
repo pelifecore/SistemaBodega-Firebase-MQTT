@@ -17,6 +17,8 @@ import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Pantalla «Más»: los módulos de administración que no entran en la barra.
@@ -30,6 +32,8 @@ public class MasActivity extends AppCompatActivity {
 
     private SessionManager sessionManager;
     private DatabaseHelper dbHelper;
+    /** Un solo hilo para los contadores: no compite con la interfaz. */
+    private final ExecutorService hiloContadores = Executors.newSingleThreadExecutor();
 
     private View filaProveedores;
     private View filaCategorias;
@@ -94,13 +98,30 @@ public class MasActivity extends AppCompatActivity {
 
     /** Cantidades reales de proveedores, categorías activas y usuarios. */
     private void cargarContadores() {
-        TextView tvProveedores = findViewById(R.id.tvContadorProveedores);
-        TextView tvCategorias = findViewById(R.id.tvContadorCategorias);
-        TextView tvUsuarios = findViewById(R.id.tvContadorUsuarios);
+        // Son tres consultas: van fuera del hilo de interfaz para que la
+        // pantalla responda al primer toque.
+        hiloContadores.execute(() -> {
+            int proveedores = new ProveedorDao(dbHelper).getAllProveedores().size();
+            int categorias = dbHelper.getCategoriasActivas().size();
+            int usuarios = dbHelper.getAllUsuarios().size();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                TextView tvProveedores = findViewById(R.id.tvContadorProveedores);
+                TextView tvCategorias = findViewById(R.id.tvContadorCategorias);
+                TextView tvUsuarios = findViewById(R.id.tvContadorUsuarios);
+                tvProveedores.setText(String.valueOf(proveedores));
+                tvCategorias.setText(String.valueOf(categorias));
+                tvUsuarios.setText(String.valueOf(usuarios));
+            });
+        });
+    }
 
-        tvProveedores.setText(String.valueOf(new ProveedorDao(dbHelper).getAllProveedores().size()));
-        tvCategorias.setText(String.valueOf(dbHelper.getCategoriasActivas().size()));
-        tvUsuarios.setText(String.valueOf(dbHelper.getAllUsuarios().size()));
+    @Override
+    protected void onDestroy() {
+        hiloContadores.shutdownNow();
+        super.onDestroy();
     }
 
     /** RF-02: cerrar sesión desde «Más», con la misma confirmación de siempre. */

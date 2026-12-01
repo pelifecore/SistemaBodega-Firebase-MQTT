@@ -2,6 +2,7 @@ package com.android.sistemabodegaappandroid;
 
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -62,11 +63,27 @@ public class ProveedorFormActivity extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(v -> finish());
         }
 
+        // Salida al pulgar: mismo criterio que la flecha de la barra.
+        conectarVolver(this);
+
         if (idProveedor > 0) {
             cargarProveedorExistente();
         }
 
         btnGuardar.setOnClickListener(v -> guardar());
+    }
+
+    /**
+     * Enlaza «Volver» del pie con la salida de la pantalla.
+     *
+     * Estático por el mismo motivo que en el alta de producto: la prueba toca
+     * el botón real del layout sin abrir la Activity.
+     */
+    static void conectarVolver(final AppCompatActivity actividad) {
+        View volver = actividad.findViewById(R.id.btnVolver);
+        if (volver != null) {
+            volver.setOnClickListener(v -> actividad.finish());
+        }
     }
 
     /** Rellena el formulario con los datos del proveedor en edición. */

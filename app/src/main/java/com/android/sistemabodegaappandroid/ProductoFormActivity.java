@@ -180,6 +180,9 @@ public class ProductoFormActivity extends AppCompatActivity {
         cargarProveedores();
         configurarUnidadesMedida();
 
+        // Salida al pulgar: Cancelar hace lo mismo que la flecha de la barra.
+        conectarCancelar(this);
+
         if (idProducto > 0) {
             cargarProductoExistente();
             // RF-08: la baja lógica solo aplica a un producto ya guardado.
@@ -196,6 +199,20 @@ public class ProductoFormActivity extends AppCompatActivity {
         btnMovimiento.setOnClickListener(v -> mostrarDialogoMovimiento());
 
         animarEntradaFormulario();
+    }
+
+    /**
+     * Enlaza «Cancelar» del pie con la salida de la pantalla.
+     *
+     * Es estático para que la prueba toque el botón real del layout sin abrir
+     * la Activity completa (la sesión va cifrada con keystore y en la JVM no
+     * existe).
+     */
+    static void conectarCancelar(final AppCompatActivity actividad) {
+        View cancelar = actividad.findViewById(R.id.btnCancelarProducto);
+        if (cancelar != null) {
+            cancelar.setOnClickListener(v -> actividad.finish());
+        }
     }
 
     /**

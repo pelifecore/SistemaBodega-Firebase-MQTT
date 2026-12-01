@@ -345,17 +345,39 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnGuardarProducto"
-            style="@style/Widget.Material3.Button"
+        <!-- Salida al pulgar: Cancelar junto a Guardar, ambos al alcance del
+             dedo. Guardar conserva el peso (2/3) porque es la acción principal. -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:minHeight="56dp"
-            android:text="@string/btn_guardar_producto"
-            android:textSize="15sp"
-            android:textColor="@color/white"
-            android:backgroundTint="@color/primary"
-            app:cornerRadius="8dp"/>
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelarProducto"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/cancel"
+                android:textColor="@color/primary"
+                app:cornerRadius="8dp"
+                app:strokeColor="@color/outline_control"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnGuardarProducto"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="2"
+                android:minHeight="56dp"
+                android:text="@string/btn_guardar_producto"
+                android:textSize="15sp"
+                android:textColor="@color/white"
+                android:backgroundTint="@color/primary"
+                app:cornerRadius="8dp"/>
+        </LinearLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

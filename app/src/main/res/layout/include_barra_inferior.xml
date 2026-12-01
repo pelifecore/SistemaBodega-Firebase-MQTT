@@ -131,31 +131,34 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <!-- El círculo de 48dp vive en una fila de 32dp (la altura de la
+            <!-- El círculo de 40dp vive en una fila de 32dp (la altura de la
                  pastilla) para que su etiqueta quede a la misma altura que las
-                 demás; el círculo sobresale sin recortarse. Con 48dp y un aro
-                 de 4dp en surface deja de competir con la pastilla activa. -->
+                 demás; sobresale sin recortarse. Con 40dp y aro de 2dp el disco
+                 amarillo ocupa 1.257dp² y el aro no suma peso; la pastilla
+                 activa mide 64x32dp (2.048dp²) en primary #136B39, 6.58:1
+                 sobre blanco, mientras el amarillo mide 1.58:1: el estado
+                 activo vuelve a ser el elemento más pesado de la barra. -->
             <FrameLayout
-                android:layout_width="48dp"
+                android:layout_width="40dp"
                 android:layout_height="32dp"
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/fondoNavEscanear"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center"
                     app:cardBackgroundColor="@color/accent"
-                    app:cardCornerRadius="24dp"
+                    app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/surface"
-                    app:strokeWidth="4dp">
+                    app:strokeWidth="2dp">
 
                     <ImageView
                         android:id="@+id/iconoNavEscanear"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:layout_gravity="center"
                         android:contentDescription="@string/nav_escanear"
                         android:src="@drawable/ic_barcode"

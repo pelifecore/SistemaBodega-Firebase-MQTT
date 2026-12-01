@@ -8,7 +8,7 @@
         <item name="colorOnSecondary">@color/text_primary</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurfaceVariant">@color/background</item>
-        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutline">@color/outline_control</item>
         <item name="colorSurface">@color/surface</item>
         <item name="android:colorBackground">@color/background</item>
         <item name="android:windowAnimationStyle">@style/Anim.Bodega</item>

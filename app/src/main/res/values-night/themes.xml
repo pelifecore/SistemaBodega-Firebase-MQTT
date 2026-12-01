@@ -14,7 +14,7 @@
         <item name="android:colorBackground">@color/background</item>
         <item name="colorOnBackground">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutline">@color/outline_control</item>
         <item name="android:windowAnimationStyle">@style/Anim.Bodega</item>
         <item name="android:statusBarColor">@color/primary_dark</item>
         <item name="android:navigationBarColor">@color/background</item>

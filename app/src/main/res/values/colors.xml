@@ -19,6 +19,11 @@
     <!-- El placeholder debe leerse sobre el crema #FFFAF4: #6A7278 mide
          4.71:1 (AA); el anterior #6E767C daba 4.45:1 y se quedaba corto. -->
     <color name="text_placeholder">#6A7278</color>
+    <!-- Borde de controles (WCAG 1.4.11: 3:1 mínimo). #7A7365 mide 4.53:1
+         sobre el crema #FFFAF4 y 4.70:1 sobre blanco; el borde anterior
+         #D8D2C6 se quedaba en 1.45:1 y el control desaparecía. -->
+    <color name="outline_control">#7A7365</color>
+    <!-- Solo divisores decorativos (1dp): no delimita ningún control. -->
     <color name="outline">#D8D2C6</color>
 
     <!-- Estados de inventario del listado de productos (semáforo de stock) -->

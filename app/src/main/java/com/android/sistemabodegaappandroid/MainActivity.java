@@ -3,6 +3,8 @@ package com.android.sistemabodegaappandroid;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
@@ -51,6 +53,8 @@ import java.util.concurrent.Executors;
  */
 public class MainActivity extends AppCompatActivity {
 
+    private static final String TAG = "MainActivity";
+
     /** Filas del inicio: tres productos a reponer y tres movimientos. */
     private static final int MAX_FILAS = 3;
 
@@ -70,6 +74,9 @@ public class MainActivity extends AppCompatActivity {
 
     /** Hilo único de precarga: abre la base y deja listas las consultas del escáner. */
     private final ExecutorService hiloPrecarga = Executors.newSingleThreadExecutor();
+
+    /** Consultas del inicio: ningún SELECT en el hilo de UI. */
+    private ConsultasInicio consultas;
 
     private TextView tvTituloReponer;
     private TextView tvReponerVacio;
@@ -115,6 +122,7 @@ public class MainActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         productoDao = new ProductoDao(dbHelper);
         proveedorDao = new ProveedorDao(dbHelper);
+        consultas = new ConsultasInicio();
 
         enlazarVistas();
         conectarResumen(this);
@@ -148,6 +156,9 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         hiloPrecarga.shutdownNow();
+        if (consultas != null) {
+            consultas.cerrar();
+        }
     }
 
     @Override
@@ -278,14 +289,47 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** Lee el inventario y pinta las cuatro zonas del inicio. */
+    /**
+     * Lee el inventario y pinta las cuatro zonas del inicio.
+     *
+     * Los cuatro SELECT corren en el hilo de consultas: en el hilo de UI
+     * congelaban la pantalla al volver de productos o al cerrar un diálogo.
+     */
     private void cargarInicio() {
-        List<Producto> productos = productoDao.getAllProductos();
+        if (productoDao == null || proveedorDao == null) {
+            return;
+        }
+        consultas.pedir(() -> leerDatosInicio(productoDao, proveedorDao),
+                datos -> runOnUiThread(() -> {
+                    // La pantalla pudo cerrarse mientras se consultaba.
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    pintarInicio(datos);
+                }));
+    }
+
+    /**
+     * Instantánea del inicio: las cuatro consultas, ya fuera del hilo de UI.
+     *
+     * Es estático y recibe los DAO para que la prueba pueda contar en qué
+     * hilo corre cada SELECT sin abrir la pantalla (la sesión va cifrada con
+     * keystore y en la JVM no existe).
+     */
+    static DatosInicio leerDatosInicio(ProductoDao productos, ProveedorDao proveedores) {
+        return new DatosInicio(productos.getAllProductos(), proveedores.getAllProveedores(),
+                productos.getProductosStockBajo(),
+                productos.getHistorialMovimientosGeneral(0, null));
+    }
+
+    /** Pinta con lo ya consultado; siempre en el hilo principal. */
+    private void pintarInicio(DatosInicio datos) {
+        List<Producto> productos = datos.productos;
 
         // Los proveedores se piden una vez por refresco: el diálogo de una fila
         // los necesita para la entrada y no debe consultar la base al abrirse.
         proveedoresInventario.clear();
-        proveedoresInventario.addAll(proveedorDao.getAllProveedores());
+        proveedoresInventario.addAll(datos.proveedores);
 
         int conStock = 0;
         int criticos = 0;
@@ -305,9 +349,90 @@ public class MainActivity extends AppCompatActivity {
         tvResumenCritico.setText(String.valueOf(criticos));
         tvResumenTotal.setText(String.valueOf(productos.size()));
 
-        pintarReponer(productoDao.getProductosStockBajo());
-        pintarMovimientos(productoDao.getHistorialMovimientosGeneral(0, null));
+        pintarReponer(datos.bajoMinimo);
+        pintarMovimientos(datos.movimientos);
         pintarAvisoCalidad(sinCosto);
+    }
+
+    /** Resultado de un refresco del inicio, leído entero en el hilo de consultas. */
+    static final class DatosInicio {
+        final List<Producto> productos;
+        final List<Proveedor> proveedores;
+        final List<Producto> bajoMinimo;
+        final List<Movimiento> movimientos;
+
+        DatosInicio(List<Producto> productos, List<Proveedor> proveedores,
+                    List<Producto> bajoMinimo, List<Movimiento> movimientos) {
+            this.productos = productos;
+            this.proveedores = proveedores;
+            this.bajoMinimo = bajoMinimo;
+            this.movimientos = movimientos;
+        }
+    }
+
+    /**
+     * Consultas del inicio fuera del hilo principal.
+     *
+     * Mismo patrón que {@code InformesActivity.ConsultasInformes}: un hilo
+     * propio ejecuta los SELECT y el Handler del hilo principal entrega el
+     * resultado. Se separa de la Activity para poder probar el cambio de hilo
+     * sin abrir la pantalla.
+     */
+    static final class ConsultasInicio {
+
+        interface Consulta<T> {
+            T ejecutar();
+        }
+
+        interface Entrega<T> {
+            void entregar(T resultado);
+        }
+
+        private final ExecutorService hilo;
+        private final Handler ui;
+        private int turno;
+
+        ConsultasInicio() {
+            this(Executors.newSingleThreadExecutor(tarea -> {
+                Thread hiloConsultas = new Thread(tarea, "inicio-db");
+                hiloConsultas.setDaemon(true);
+                return hiloConsultas;
+            }), new Handler(Looper.getMainLooper()));
+        }
+
+        ConsultasInicio(ExecutorService hilo, Handler ui) {
+            this.hilo = hilo;
+            this.ui = ui;
+        }
+
+        /** Programa una consulta; gana la última pedida. */
+        <T> void pedir(Consulta<T> consulta, Entrega<T> entrega) {
+            // Pantalla ya cerrada: no se programa nada.
+            if (hilo.isShutdown()) {
+                return;
+            }
+            final int miTurno = ++turno;
+            hilo.execute(() -> {
+                final T resultado;
+                try {
+                    resultado = consulta.ejecutar();
+                } catch (RuntimeException e) {
+                    // Una consulta fallida no tumba la pantalla: se conserva lo
+                    // último pintado.
+                    Log.w(TAG, "Consulta del inicio fallida", e);
+                    return;
+                }
+                ui.post(() -> {
+                    if (miTurno == turno) {
+                        entrega.entregar(resultado);
+                    }
+                });
+            });
+        }
+
+        void cerrar() {
+            hilo.shutdownNow();
+        }
     }
 
     /** Pinta hasta tres productos bajo el mínimo; el resto vive en Productos. */

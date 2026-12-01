@@ -149,6 +149,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCantidad1"
                 style="@style/Widget.Material3.Chip.Assist"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
@@ -157,6 +159,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCantidad5"
                 style="@style/Widget.Material3.Chip.Assist"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
@@ -165,6 +169,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCantidad10"
                 style="@style/Widget.Material3.Chip.Assist"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
@@ -173,6 +179,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipCantidad50"
                 style="@style/Widget.Material3.Chip.Assist"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:text="@string/cantidad_cincuenta" />
@@ -217,6 +225,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMotivoVenta"
                 style="@style/Widget.Material3.Chip.Filter"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
@@ -225,6 +235,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMotivoMerma"
                 style="@style/Widget.Material3.Chip.Filter"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
@@ -233,6 +245,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMotivoDevolucion"
                 style="@style/Widget.Material3.Chip.Filter"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:layout_marginEnd="8dp"
@@ -241,6 +255,8 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipMotivoOtro"
                 style="@style/Widget.Material3.Chip.Filter"
+                app:chipStrokeColor="@color/outline_control"
+                app:chipStrokeWidth="1dp"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
                 android:text="@string/motivo_otro" />

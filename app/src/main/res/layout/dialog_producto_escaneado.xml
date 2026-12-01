@@ -61,6 +61,8 @@
         android:layout_marginTop="20dp"
         android:orientation="vertical">
 
+        <!-- Entrada rellena y salida tonal: el ámbar queda solo para el
+             escáner. primary #136B39 sobre primary_container #DCEBE0 = 5.33:1. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -82,8 +84,8 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:text="@string/btn_registrar_salida"
-                android:textColor="@color/text_primary"
-                app:backgroundTint="@color/accent"/>
+                android:textColor="@color/primary"
+                app:backgroundTint="@color/primary_container"/>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -92,6 +94,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/btn_ver_detalle"/>
+            android:text="@string/btn_ver_detalle"
+            app:strokeColor="@color/outline_control"/>
     </LinearLayout>
 </LinearLayout>
