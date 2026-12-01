@@ -100,7 +100,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_menu_proveedores"
+                        android:src="@drawable/ic_proveedores"
                         app:tint="@color/seccion_mas" />
 
                     <TextView
@@ -150,7 +150,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_menu_categorias"
+                        android:src="@drawable/ic_categorias"
                         app:tint="@color/seccion_productos" />
 
                     <TextView
@@ -200,7 +200,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_logo_bodega"
+                        android:src="@drawable/ic_ubicacion"
                         app:tint="@color/seccion_movimientos" />
 
                     <TextView
@@ -213,13 +213,12 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:gravity="center"
-                        android:text="@string/icono_siguiente"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="20sp" />
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -250,7 +249,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_menu_usuarios"
+                        android:src="@drawable/ic_usuarios"
                         app:tint="@color/seccion_informes" />
 
                     <TextView
@@ -296,13 +295,12 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="22dp"
                         android:layout_height="22dp"
-                        android:gravity="center"
-                        android:text="@string/icono_ajustes"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="17sp" />
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ajustes"
+                        app:tint="@color/text_secondary" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -346,13 +344,12 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp">
 
-                    <TextView
+                    <ImageView
                         android:layout_width="22dp"
                         android:layout_height="22dp"
-                        android:gravity="center"
-                        android:text="@string/icono_cerrar_sesion"
-                        android:textColor="@color/stock_critico"
-                        android:textSize="20sp" />
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_cerrar_sesion"
+                        app:tint="@color/stock_critico" />
 
                     <TextView
                         android:layout_width="0dp"

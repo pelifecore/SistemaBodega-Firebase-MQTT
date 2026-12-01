@@ -164,6 +164,9 @@ public class RenderPantallasTest {
         if (rv != null) {
             rv.setLayoutManager(new LinearLayoutManager(v.getContext()));
             rv.setAdapter(new AdapterDemo());
+            // La captura del catálogo baja hasta el final: así se ve que la
+            // última tarjeta queda completa por encima de la barra inferior.
+            rv.scrollToPosition(3);
         }
         // El destino activo lo pinta BarraInferior en tiempo de ejecución.
         BarraInferior.marcarDestino(v, BarraInferior.PRODUCTOS);

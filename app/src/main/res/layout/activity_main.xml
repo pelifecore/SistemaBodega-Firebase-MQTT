@@ -751,14 +751,13 @@
                     app:rippleColor="@android:color/transparent"
                     app:strokeWidth="0dp">
 
-                    <TextView
-                        android:layout_width="44dp"
-                        android:layout_height="26dp"
-                        android:gravity="center"
-                        android:text="@string/icono_movimientos"
-                        android:textColor="@color/seccion_movimientos"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_movimientos"
+                        app:tint="@color/seccion_movimientos" />
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
@@ -835,14 +834,13 @@
                     app:rippleColor="@android:color/transparent"
                     app:strokeWidth="0dp">
 
-                    <TextView
-                        android:layout_width="44dp"
-                        android:layout_height="26dp"
-                        android:gravity="center"
-                        android:text="@string/icono_informes"
-                        android:textColor="@color/seccion_informes"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_informes"
+                        app:tint="@color/seccion_informes" />
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView
@@ -879,14 +877,13 @@
                     app:rippleColor="@android:color/transparent"
                     app:strokeWidth="0dp">
 
-                    <TextView
-                        android:layout_width="44dp"
-                        android:layout_height="26dp"
-                        android:gravity="center"
-                        android:text="@string/icono_mas"
-                        android:textColor="@color/seccion_mas"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_nav_mas"
+                        app:tint="@color/seccion_mas" />
                 </com.google.android.material.card.MaterialCardView>
 
                 <TextView

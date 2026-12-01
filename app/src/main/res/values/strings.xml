@@ -242,7 +242,7 @@
     <string name="reporte_exportado_mensaje">El informe de stock ha sido generado correctamente.</string>
 
     <!-- CU-07 / RF-20: Búsqueda por Código de Barras -->
-    <string name="hint_codigo_manual">Código de barras manual</string>
+    <string name="hint_codigo_manual">Código manual</string>
     <string name="title_escaneo_codigo">Escáner Código de Barras</string>
     <string name="hint_escaneo_instruccion">Enfoque el código de barras con la cámara</string>
     <string name="btn_buscar_codigo">Escanear código</string>
@@ -332,4 +332,8 @@
     <string name="mas_ajustes">Ajustes</string>
     <string name="mas_ajustes_pronto">Próximamente</string>
     <string name="mas_cerrar_sesion">Cerrar sesión</string>
+
+    <!-- Escáner: salida al alcance del pulgar. -->
+    <string name="desc_volver_escaner">Volver</string>
+    <string name="msg_consulta_producto_error">No se pudo consultar el producto. Intente de nuevo.</string>
 </resources>

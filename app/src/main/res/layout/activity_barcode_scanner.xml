@@ -57,13 +57,13 @@
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
+        android:layout_marginStart="88dp"
+        android:layout_marginEnd="24dp"
         android:layout_marginBottom="24dp"
+        android:hint="@string/hint_codigo_manual"
         app:boxBackgroundColor="#CC000000"
         app:boxStrokeColor="@color/primary"
         app:hintTextColor="@color/white"
-        app:startIconDrawable="@drawable/ic_barcode"
-        app:startIconTint="@color/white"
         app:endIconMode="custom"
         app:endIconDrawable="@drawable/ic_check"
         app:endIconTint="@color/primary"
@@ -75,12 +75,25 @@
             android:id="@+id/etCodigoManual"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/hint_codigo_manual"
             android:inputType="number"
             android:imeOptions="actionSearch"
             android:maxLines="1"
             android:textColor="@color/white"
             android:textColorHint="#AAAAAA" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Salida al alcance del pulgar: mismo alto que el campo manual, en la
+         esquina inferior izquierda. La flecha de la toolbar se mantiene. -->
+    <ImageButton
+        android:id="@+id/btnSalirEscaner"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="16dp"
+        android:background="@drawable/fondo_salida_escaner"
+        android:contentDescription="@string/desc_volver_escaner"
+        android:src="@drawable/ic_arrow_back"
+        android:tint="@color/text_primary"
+        app:layout_constraintBottom_toBottomOf="@id/tilCodigoSimulado"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

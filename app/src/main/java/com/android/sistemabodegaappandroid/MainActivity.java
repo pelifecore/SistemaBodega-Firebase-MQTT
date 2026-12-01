@@ -3,6 +3,7 @@ package com.android.sistemabodegaappandroid;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
@@ -12,6 +13,7 @@ import androidx.core.content.ContextCompat;
 
 import com.android.sistemabodegaappandroid.db.DatabaseHelper;
 import com.android.sistemabodegaappandroid.db.ProductoDao;
+import com.android.sistemabodegaappandroid.db.ProveedorDao;
 import com.android.sistemabodegaappandroid.model.Movimiento;
 import com.android.sistemabodegaappandroid.model.Producto;
 import com.android.sistemabodegaappandroid.model.TipoMovimiento;
@@ -31,6 +33,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Inicio de estado (UI v8).
@@ -59,6 +63,11 @@ public class MainActivity extends AppCompatActivity {
 
     private SessionManager sessionManager;
     private ProductoDao productoDao;
+    private ProveedorDao proveedorDao;
+    private DatabaseHelper dbHelper;
+
+    /** Hilo único de precarga: abre la base y deja listas las consultas del escáner. */
+    private final ExecutorService hiloPrecarga = Executors.newSingleThreadExecutor();
 
     private TextView tvTituloReponer;
     private TextView tvReponerVacio;
@@ -106,12 +115,42 @@ public class MainActivity extends AppCompatActivity {
         // Un solo lugar que aplica las areas seguras del sistema.
         EdgeToEdgeInsets.apply(this, findViewById(R.id.main));
 
-        productoDao = new ProductoDao(new DatabaseHelper(this));
+        dbHelper = new DatabaseHelper(this);
+        productoDao = new ProductoDao(dbHelper);
+        proveedorDao = new ProveedorDao(dbHelper);
 
         enlazarVistas();
         crearBotonesInventario();
         aplicarPermisosDeLaBarra();
         cargarInicio();
+        precalentarEscaner();
+    }
+
+    /**
+     * Deja la base abierta y las consultas del escáner en la caché del motor.
+     *
+     * Se reutiliza el mismo helper de la pantalla, no se abre otra conexión: el
+     * trabajo ocurre en un hilo de fondo para que entrar al escáner luego no
+     * pague la primera lectura ni el arranque de SQLite.
+     */
+    private void precalentarEscaner() {
+        hiloPrecarga.execute(() -> {
+            try {
+                dbHelper.getReadableDatabase();
+                // El DAO descarta cadenas vacías; este valor ficticio solo
+                // calienta la misma consulta que usa el escáner.
+                productoDao.getProductoByCodigoBarrasIncluyendoInactivos("__precarga__");
+                proveedorDao.getAllProveedores();
+            } catch (RuntimeException e) {
+                Log.w("MainActivity", "No se pudo precalentar el escaner", e);
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        hiloPrecarga.shutdownNow();
     }
 
     @Override
