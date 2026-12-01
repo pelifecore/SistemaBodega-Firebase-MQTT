@@ -186,7 +186,7 @@ public class ProductoFormActivity extends AppCompatActivity {
         if (idProducto > 0) {
             cargarProductoExistente();
             // RF-08: la baja lógica solo aplica a un producto ya guardado.
-            crearBotonDeshabilitar();
+            btnDeshabilitarProducto = crearBotonDeshabilitarProducto();
             // El stock actual no se edita (RF-07): se cambia con movimientos, y
             // el valor vigente ya se muestra en tvStockActual.
             tilStockInicial.setVisibility(View.GONE);
@@ -386,32 +386,46 @@ public class ProductoFormActivity extends AppCompatActivity {
     }
 
     /**
-     * RF-08: agrega el botón de baja lógica bajo el botón de guardar.
+     * RF-08: crea el botón de baja lógica al final de la sección de movimientos.
+     *
      * El botón se construye en código para no editar el layout del formulario,
      * que pertenece a otro frente de trabajo; el id del recurso permite seguir
      * localizando la vista desde las pruebas y desde el sistema.
+     *
+     * Vive dentro del scroll y no en el pie fijo: ese pie ya reparte el ancho
+     * entre Cancelar (peso 1) y Guardar (peso 2), y un tercer hijo a
+     * MATCH_PARENT los dejaba a los dos en cero. El texto y el borde usan
+     * stock_critico (#B01E28, 6.86:1 sobre blanco); accent (#F6C90E) medía
+     * 1.58:1 sobre la superficie blanca del pie y no se leía.
+     *
+     * Es package-private y devuelve la vista ya montada para que la prueba la
+     * mida sin abrir la Activity completa (la sesión va cifrada con keystore).
      */
-    private void crearBotonDeshabilitar() {
+    MaterialButton crearBotonDeshabilitarProducto() {
+        ViewGroup contenedor = findViewById(R.id.layoutMovimientos);
+        if (contenedor == null) {
+            return null;
+        }
         float densidad = getResources().getDisplayMetrics().density;
-        btnDeshabilitarProducto = new MaterialButton(this, null,
+
+        MaterialButton boton = new MaterialButton(this, null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btnDeshabilitarProducto.setId(R.id.btnDeshabilitarProducto);
-        btnDeshabilitarProducto.setText(R.string.btn_deshabilitar_producto);
-        btnDeshabilitarProducto.setTextSize(14);
-        // colors.xml no define un token "error": accent es el rojo del tema.
-        btnDeshabilitarProducto.setTextColor(ContextCompat.getColor(this, R.color.accent));
-        btnDeshabilitarProducto.setStrokeColorResource(R.color.accent);
-        btnDeshabilitarProducto.setCornerRadius((int) (8 * densidad));
+        boton.setId(R.id.btnDeshabilitarProducto);
+        boton.setText(R.string.btn_deshabilitar_producto);
+        boton.setTextSize(14);
+        boton.setTextColor(ContextCompat.getColor(this, R.color.stock_critico));
+        boton.setStrokeColorResource(R.color.stock_critico);
+        boton.setCornerRadius((int) (8 * densidad));
+        boton.setMinHeight((int) (48 * densidad));
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = (int) (8 * densidad);
-        params.bottomMargin = (int) (8 * densidad);
-        btnDeshabilitarProducto.setLayoutParams(params);
+                ViewGroup.LayoutParams.MATCH_PARENT, (int) (48 * densidad));
+        params.topMargin = (int) (16 * densidad);
+        boton.setLayoutParams(params);
 
-        ViewGroup contenedor = (ViewGroup) btnGuardar.getParent();
-        contenedor.addView(btnDeshabilitarProducto);
-        btnDeshabilitarProducto.setOnClickListener(v -> confirmarDeshabilitarProducto());
+        contenedor.addView(boton);
+        boton.setOnClickListener(v -> confirmarDeshabilitarProducto());
+        return boton;
     }
 
     /**
