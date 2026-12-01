@@ -33,6 +33,7 @@ import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.android.sistemabodegaappandroid.util.Permisos;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -78,6 +79,10 @@ public class ProductoFormActivity extends AppCompatActivity {
     private TextInputEditText etStockInicial;
     // CU-03: código de barras opcional y unidad de medida de lista fija.
     private TextInputEditText etCodigoBarras;
+
+    /** El SKU se genera solo salvo que el usuario pida escribirlo. */
+    private MaterialSwitch switchSkuAutomatico;
+    private TextInputLayout tilSku;
 
     /**
      * Recibe el código leído por la cámara. El escáner se abre en modo captura,
@@ -152,6 +157,15 @@ public class ProductoFormActivity extends AppCompatActivity {
         tvHistorialMovimientos = findViewById(R.id.tvHistorialMovimientos);
         layoutMovimientos = findViewById(R.id.layoutMovimientos);
         btnGuardar = findViewById(R.id.btnGuardarProducto);
+        switchSkuAutomatico = findViewById(R.id.switchSkuAutomatico);
+        tilSku = findViewById(R.id.tilSkuProducto);
+
+        // El campo de SKU solo se muestra si se apaga el interruptor: por
+        // defecto el código se genera al guardar.
+        if (switchSkuAutomatico != null && tilSku != null) {
+            switchSkuAutomatico.setOnCheckedChangeListener((boton, activo) ->
+                    tilSku.setVisibility(activo ? View.GONE : View.VISIBLE));
+        }
 
         MaterialToolbar toolbar = findViewById(R.id.toolbarProductoForm);
         MaterialButton btnMovimiento = findViewById(R.id.btnRegistrarMovimiento);
@@ -335,6 +349,10 @@ public class ProductoFormActivity extends AppCompatActivity {
         }
 
         etSku.setText(producto.getSkuCodigo());
+        // Un producto existente ya tiene SKU: se muestra para poder editarlo.
+        if (switchSkuAutomatico != null) {
+            switchSkuAutomatico.setChecked(false);
+        }
         etNombre.setText(producto.getNombre());
         etDescripcion.setText(producto.getDescripcion());
         etPrecioCosto.setText(formatearDecimalEdicion(producto.getPrecioCosto()));
@@ -411,11 +429,14 @@ public class ProductoFormActivity extends AppCompatActivity {
             return;
         }
 
-        String sku = texto(etSku);
+        // Con «SKU automático» encendido el código siempre se genera; apagado
+        // se respeta lo que el usuario escribió.
+        boolean skuAutomatico = switchSkuAutomatico == null || switchSkuAutomatico.isChecked();
+        String sku = skuAutomatico ? "" : texto(etSku);
         if (TextUtils.isEmpty(sku)) {
-            sku = "SKU-" + (System.currentTimeMillis() % 10000000) + "-" + (int) (Math.random() * 1000);
+            sku = generarSku();
             while (productoDao.existeSkuEnOtroProducto(sku, idProducto)) {
-                sku = "SKU-" + (System.currentTimeMillis() % 10000000) + "-" + (int) (Math.random() * 1000);
+                sku = generarSku();
             }
             etSku.setText(sku);
             Toast.makeText(this, getString(R.string.msg_sku_generado, sku),
@@ -480,6 +501,11 @@ public class ProductoFormActivity extends AppCompatActivity {
         }
     }
 
+    /** Código de barras interno para el SKU automático. */
+    private String generarSku() {
+        return "SKU-" + (System.currentTimeMillis() % 10000000) + "-" + (int) (Math.random() * 1000);
+    }
+
     private void guardarAlta(String skuParam, String nombre, String descripcion,
                              double precioCosto, double precioVenta, int stockMinimo,
                              int stockInicial, int idCategoria, int idProveedor,
@@ -508,7 +534,7 @@ public class ProductoFormActivity extends AppCompatActivity {
 
         if (resultado == -1 && productoDao.existeSkuEnOtroProducto(sku, 0)) {
             // Reintento automático con SKU nuevo si hubo colisión imprevista.
-            sku = "SKU-" + (System.currentTimeMillis() % 10000000) + "-" + (int) (Math.random() * 1000);
+            sku = generarSku();
             nuevo.setSkuCodigo(sku);
             etSku.setText(sku);
             resultado = productoDao.insertarProductoConStockInicial(nuevo, stockInicial,

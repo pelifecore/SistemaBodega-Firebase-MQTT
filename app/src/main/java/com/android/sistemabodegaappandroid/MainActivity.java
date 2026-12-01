@@ -16,11 +16,13 @@ import com.android.sistemabodegaappandroid.db.ProductoDao;
 import com.android.sistemabodegaappandroid.db.ProveedorDao;
 import com.android.sistemabodegaappandroid.model.Movimiento;
 import com.android.sistemabodegaappandroid.model.Producto;
+import com.android.sistemabodegaappandroid.model.Proveedor;
 import com.android.sistemabodegaappandroid.model.TipoMovimiento;
 import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.ui.BarcodeScannerActivity;
 import com.android.sistemabodegaappandroid.ui.InformesActivity;
 import com.android.sistemabodegaappandroid.ui.MasActivity;
+import com.android.sistemabodegaappandroid.ui.MovimientoStockDialog;
 import com.android.sistemabodegaappandroid.ui.UbicacionEmpresaActivity;
 import com.android.sistemabodegaappandroid.ui.admin.UserRoleAdminActivity;
 import com.android.sistemabodegaappandroid.util.BarraInferior;
@@ -82,6 +84,9 @@ public class MainActivity extends AppCompatActivity {
     private final TextView[] tvReponerNombre = new TextView[MAX_FILAS];
     private final TextView[] tvReponerStock = new TextView[MAX_FILAS];
 
+    /** Proveedores activos para el diálogo que abre una fila de «Reponer hoy». */
+    private final List<Proveedor> proveedoresInventario = new ArrayList<>();
+
     private final View[] filasMovimiento = new View[MAX_FILAS];
     private final TextView[] tvMovIcono = new TextView[MAX_FILAS];
     private final TextView[] tvMovTitulo = new TextView[MAX_FILAS];
@@ -112,6 +117,7 @@ public class MainActivity extends AppCompatActivity {
         proveedorDao = new ProveedorDao(dbHelper);
 
         enlazarVistas();
+        conectarResumen(this);
         crearBotonesInventario();
         cargarInicio();
         precalentarEscaner();
@@ -276,6 +282,11 @@ public class MainActivity extends AppCompatActivity {
     private void cargarInicio() {
         List<Producto> productos = productoDao.getAllProductos();
 
+        // Los proveedores se piden una vez por refresco: el diálogo de una fila
+        // los necesita para la entrada y no debe consultar la base al abrirse.
+        proveedoresInventario.clear();
+        proveedoresInventario.addAll(proveedorDao.getAllProveedores());
+
         int conStock = 0;
         int criticos = 0;
         int sinCosto = 0;
@@ -303,6 +314,8 @@ public class MainActivity extends AppCompatActivity {
     private void pintarReponer(List<Producto> bajoMinimo) {
         tvTituloReponer.setText(getString(R.string.inicio_reponer_titulo, bajoMinimo.size()));
 
+        int[] idsPastilla = {R.id.tvReponerPastilla1, R.id.tvReponerPastilla2,
+                R.id.tvReponerPastilla3};
         for (int i = 0; i < MAX_FILAS; i++) {
             if (i < bajoMinimo.size()) {
                 Producto producto = bajoMinimo.get(i);
@@ -311,12 +324,73 @@ public class MainActivity extends AppCompatActivity {
                 tvReponerStock[i].setText(producto.getStockActual() == 1
                         ? getString(R.string.inicio_queda_una)
                         : getString(R.string.inicio_quedan_unidades, producto.getStockActual()));
+
+                // La fila entera y la pastilla abren el movimiento del producto
+                // de esa fila; la pastilla es un botón real, no una etiqueta.
+                conectarFilaReponer(this, filasReponer[i], producto, proveedoresInventario,
+                        productoDao, sessionManager, this::cargarInicio);
+                conectarFilaReponer(this, findViewById(idsPastilla[i]), producto,
+                        proveedoresInventario, productoDao, sessionManager, this::cargarInicio);
             } else {
                 filasReponer[i].setVisibility(View.GONE);
             }
         }
 
         tvReponerVacio.setVisibility(bajoMinimo.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * Conecta una fila de «Reponer hoy» con el diálogo de movimiento.
+     *
+     * Es estático para que la prueba pueda tocar la fila real del layout sin
+     * levantar la pantalla completa: MainActivity depende del keystore para
+     * abrir la sesión y eso no existe en la JVM.
+     */
+    static void conectarFilaReponer(final AppCompatActivity actividad, View objetivo,
+                                    final Producto producto, final List<Proveedor> proveedores,
+                                    final ProductoDao productoDao, final SessionManager sesion,
+                                    final Runnable alRegistrar) {
+        if (objetivo == null || producto == null) {
+            return;
+        }
+        objetivo.setOnClickListener(v -> MovimientoStockDialog.mostrar(actividad, producto,
+                proveedores, productoDao, sesion, null,
+                alRegistrar != null ? alRegistrar::run : null, null));
+    }
+
+    /** Conecta una fila de «Movimientos de hoy» con la pestaña de historial. */
+    static void conectarFilaMovimiento(final AppCompatActivity actividad, View fila) {
+        if (fila == null) {
+            return;
+        }
+        fila.setOnClickListener(v -> actividad.startActivity(intentHistorial(actividad)));
+    }
+
+    /** Intent del historial completo: la segunda pestaña de Informes. */
+    static Intent intentHistorial(Context contexto) {
+        Intent intent = new Intent(contexto, InformesActivity.class);
+        // 0 es «Informe Stock» y 1 «Historial» (ver InformesActivity).
+        intent.putExtra(InformesActivity.EXTRA_TAB, 1);
+        return intent;
+    }
+
+    /** Las cifras accionables del resumen llevan al catálogo completo. */
+    static void conectarResumen(final AppCompatActivity actividad) {
+        View conStock = actividad.findViewById(R.id.resumenConStock);
+        View total = actividad.findViewById(R.id.resumenTotal);
+        if (conStock != null) {
+            conStock.setOnClickListener(v -> abrirProductos(actividad));
+        }
+        if (total != null) {
+            total.setOnClickListener(v -> abrirProductos(actividad));
+        }
+        // «Stock crítico» queda sin acción mientras el catálogo no tenga filtro
+        // por estado: no se le pinta ripple ni se le da un rol de botón.
+    }
+
+    /** Abre el catálogo; las cifras del resumen lo usan como destino. */
+    private static void abrirProductos(AppCompatActivity actividad) {
+        actividad.startActivity(new Intent(actividad, ProductosActivity.class));
     }
 
     /** Pinta hasta tres movimientos de hoy; el historial completo está en Informes. */
@@ -335,6 +409,7 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < MAX_FILAS; i++) {
             if (i < deHoy.size()) {
                 pintarMovimiento(i, deHoy.get(i));
+                conectarFilaMovimiento(this, filasMovimiento[i]);
             } else {
                 filasMovimiento[i].setVisibility(View.GONE);
             }

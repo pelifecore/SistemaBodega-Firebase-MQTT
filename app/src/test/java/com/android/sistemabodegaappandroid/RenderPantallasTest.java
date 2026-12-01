@@ -1,5 +1,10 @@
 package com.android.sistemabodegaappandroid;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -44,6 +49,49 @@ public class RenderPantallasTest {
     @Before
     public void preparar() {
         SALIDA.mkdirs();
+    }
+
+    /**
+     * El botón Guardar del alta queda fijo: se ve sin desplazarse, fuera del
+     * scroll y por encima del borde inferior de la pantalla.
+     */
+    @Test
+    public void elBotonGuardarDelFormularioEsVisibleSinDesplazarse() {
+        View v = inflar(R.layout.activity_producto_form);
+        int ancho = 780;
+        int alto = 1688;
+        v.measure(View.MeasureSpec.makeMeasureSpec(ancho, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(alto, View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, ancho, alto);
+
+        View guardar = v.findViewById(R.id.btnGuardarProducto);
+        assertNotNull("falta el botón Guardar", guardar);
+        assertEquals("el botón debe verse completo", 56 * 2, guardar.getHeight());
+
+        // No vive dentro del scroll: es una acción fija del pie.
+        assertFalse("Guardar ya no debe desplazarse con el formulario",
+                guardar.getParent() instanceof android.widget.ScrollView
+                        || guardar.getParent() instanceof androidx.core.widget.NestedScrollView);
+
+        int arribaBoton = yAbsoluto(guardar);
+        int abajoBoton = arribaBoton + guardar.getHeight();
+        assertTrue("el botón debe quedar dentro de la pantalla", abajoBoton <= alto);
+        assertTrue("el botón arranca antes del borde inferior", arribaBoton < alto);
+
+        View scroll = v.findViewById(R.id.scrollProductoForm);
+        int abajoScroll = yAbsoluto(scroll) + scroll.getHeight();
+        assertTrue("el formulario termina por encima del botón", abajoScroll <= arribaBoton + 1);
+    }
+
+    /** Posición vertical acumulada hasta la raíz, sin depender de la ventana. */
+    private static int yAbsoluto(View vista) {
+        int y = 0;
+        View actual = vista;
+        while (actual != null) {
+            y += actual.getTop();
+            actual = actual.getParent() instanceof View ? (View) actual.getParent() : null;
+        }
+        return y;
     }
 
     private View inflar(int layout) {

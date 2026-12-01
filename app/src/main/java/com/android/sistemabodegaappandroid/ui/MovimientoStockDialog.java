@@ -4,6 +4,8 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -11,6 +13,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.android.sistemabodegaappandroid.R;
 import com.android.sistemabodegaappandroid.db.ProductoDao;
@@ -18,6 +21,8 @@ import com.android.sistemabodegaappandroid.model.Producto;
 import com.android.sistemabodegaappandroid.model.Proveedor;
 import com.android.sistemabodegaappandroid.model.TipoMovimiento;
 import com.android.sistemabodegaappandroid.session.SessionManager;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
@@ -32,10 +37,10 @@ import java.util.List;
  * una cantidad no numérica. Acá vive una sola implementación y los dos puntos
  * de entrada la llaman.
  *
- * Qué registra: tipo (entrada/salida), cantidad, proveedor (solo en entradas),
- * documento (guía, factura o vale) y motivo u observación. Las validaciones se
- * hacen antes de tocar la base y el diálogo NO se cierra cuando el dato es
- * inválido, para que el usuario lo corrija en el mismo lugar.
+ * Qué registra: tipo (entrada/salida), cantidad (stepper), proveedor (solo en
+ * entradas), documento (guía, factura o vale) y motivo (chips, con texto libre
+ * solo en «Otro»). Las validaciones se hacen antes de tocar la base y el
+ * diálogo NO se cierra cuando el dato es inválido.
  */
 public final class MovimientoStockDialog {
 
@@ -43,6 +48,9 @@ public final class MovimientoStockDialog {
     public interface AlRegistrarMovimiento {
         void alRegistrarMovimiento();
     }
+
+    /** La cantidad del stepper nunca baja de uno. */
+    private static final int CANTIDAD_MINIMA = 1;
 
     private MovimientoStockDialog() {
         // Clase de utilidad: no se instancia.
@@ -115,9 +123,14 @@ public final class MovimientoStockDialog {
         RadioButton rbSalida = vista.findViewById(R.id.rbSalida);
         View contenedorProveedor = vista.findViewById(R.id.contenedorProveedorMovimiento);
         AutoCompleteTextView selectorProveedor = vista.findViewById(R.id.spinnerProveedorMovimiento);
-        TextInputEditText etCantidad = vista.findViewById(R.id.etCantidadMovimiento);
+        final TextView tvCantidad = vista.findViewById(R.id.tvCantidadValor);
+        ImageButton btnRestar = vista.findViewById(R.id.btnRestarCantidad);
+        ImageButton btnSumar = vista.findViewById(R.id.btnSumarCantidad);
         TextInputEditText etDocumento = vista.findViewById(R.id.etDocumentoMovimiento);
-        TextInputEditText etMotivo = vista.findViewById(R.id.etMotivoMovimiento);
+        ChipGroup grupoMotivo = vista.findViewById(R.id.grupoMotivoMovimiento);
+        final View tilMotivoOtro = vista.findViewById(R.id.tilMotivoOtro);
+        TextInputEditText etMotivoOtro = vista.findViewById(R.id.etMotivoOtro);
+        final TextView tvLabelMotivo = vista.findViewById(R.id.tvLabelMotivoMovimiento);
 
         tvStockActual.setText(actividad.getString(R.string.label_stock, producto.getStockActual()));
 
@@ -133,6 +146,22 @@ public final class MovimientoStockDialog {
         contenedorProveedor.setVisibility(preseleccionSalida ? View.GONE : View.VISIBLE);
         rgTipo.setOnCheckedChangeListener((group, checkedId) ->
                 contenedorProveedor.setVisibility(checkedId == R.id.rbSalida ? View.GONE : View.VISIBLE));
+
+        // La cantidad vive en el texto del stepper: no hay campo que teclear y
+        // el mínimo se aplica en cada cambio.
+        final int[] cantidad = {CANTIDAD_MINIMA};
+        fijarCantidad(tvCantidad, cantidad, CANTIDAD_MINIMA);
+        btnRestar.setOnClickListener(v -> fijarCantidad(tvCantidad, cantidad, cantidad[0] - 1));
+        btnSumar.setOnClickListener(v -> fijarCantidad(tvCantidad, cantidad, cantidad[0] + 1));
+        fijarAtajoCantidad(vista, R.id.chipCantidad1, 1, tvCantidad, cantidad);
+        fijarAtajoCantidad(vista, R.id.chipCantidad5, 5, tvCantidad, cantidad);
+        fijarAtajoCantidad(vista, R.id.chipCantidad10, 10, tvCantidad, cantidad);
+        fijarAtajoCantidad(vista, R.id.chipCantidad50, 50, tvCantidad, cantidad);
+
+        // El texto libre de motivo solo aparece cuando se elige «Otro».
+        grupoMotivo.setOnCheckedStateChangeListener((group, checkedIds) ->
+                tilMotivoOtro.setVisibility(
+                        group.getCheckedChipId() == R.id.chipMotivoOtro ? View.VISIBLE : View.GONE));
 
         final AlertDialog dialogo = new AlertDialog.Builder(actividad)
                 .setTitle(actividad.getString(R.string.dialog_movimiento_titulo)
@@ -156,31 +185,39 @@ public final class MovimientoStockDialog {
 
         dialogo.show();
 
+        // Aceptar en verde y cancelar en rojo, como el resto de la app.
+        Button aceptar = dialogo.getButton(AlertDialog.BUTTON_POSITIVE);
+        Button cancelar = dialogo.getButton(AlertDialog.BUTTON_NEGATIVE);
+        aceptar.setTextColor(ContextCompat.getColor(actividad, R.color.primary));
+        cancelar.setTextColor(ContextCompat.getColor(actividad, R.color.stock_critico));
+
         // El botón positivo se sobreescribe para poder validar sin cerrar el
         // diálogo: si el dato es inválido el usuario lo corrige ahí.
-        dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String textoCantidad = textoDe(etCantidad);
+        aceptar.setOnClickListener(v -> {
             String documento = textoDe(etDocumento);
-            String motivo = textoDe(etMotivo);
+            int cantidadElegida = cantidadDelStepper(tvCantidad);
 
-            int cantidad = leerCantidad(textoCantidad);
-            if (cantidad <= 0) {
-                etCantidad.setError(actividad.getString(R.string.msg_cantidad_invalida));
+            if (cantidadElegida <= 0) {
+                Toast.makeText(actividad, R.string.msg_cantidad_invalida, Toast.LENGTH_SHORT).show();
                 return;
             }
 
             boolean esSalida = rbSalida.isChecked();
-            if (esSalida && cantidad > producto.getStockActual()) {
-                etCantidad.setError(actividad.getString(
-                        R.string.msg_stock_insuficiente, producto.getStockActual()));
+            if (esSalida && cantidadElegida > producto.getStockActual()) {
+                Toast.makeText(actividad,
+                        actividad.getString(R.string.msg_stock_insuficiente, producto.getStockActual()),
+                        Toast.LENGTH_LONG).show();
                 return;
             }
+
+            String motivo = motivoElegido(grupoMotivo, etMotivoOtro);
             // Una salida sin motivo no es auditable: no se sabe si fue venta,
             // merma o devolución.
             if (esSalida && motivo.isEmpty()) {
-                etMotivo.setError(actividad.getString(R.string.msg_motivo_requerido));
+                tvLabelMotivo.setError(actividad.getString(R.string.msg_motivo_requerido));
                 return;
             }
+            tvLabelMotivo.setError(null);
 
             TipoMovimiento tipo = esSalida ? TipoMovimiento.SALIDA : TipoMovimiento.ENTRADA;
             int idProveedor = esSalida ? 0 : idProveedorElegido(actividad, selectorProveedor, proveedoresMovimiento);
@@ -191,7 +228,8 @@ public final class MovimientoStockDialog {
             }
 
             boolean registrado = productoDao.actualizarStock(
-                    producto.getIdProducto(), cantidad, tipo, usuario, idProveedor, documento, motivo);
+                    producto.getIdProducto(), cantidadElegida, tipo, usuario, idProveedor,
+                    documento, motivo);
 
             if (registrado) {
                 seGuardo[0] = true;
@@ -206,6 +244,41 @@ public final class MovimientoStockDialog {
                 Toast.makeText(actividad, R.string.msg_movimiento_error, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    /** Ajusta el valor del stepper respetando el mínimo de uno. */
+    private static void fijarCantidad(TextView tvCantidad, int[] cantidad, int nueva) {
+        int valor = Math.max(CANTIDAD_MINIMA, nueva);
+        cantidad[0] = valor;
+        tvCantidad.setText(String.valueOf(valor));
+        tvCantidad.setError(null);
+    }
+
+    /** Conecta un chip de atajo con un valor fijo del stepper. */
+    private static void fijarAtajoCantidad(View vista, int idChip, final int valor,
+                                           final TextView tvCantidad, final int[] cantidad) {
+        Chip chip = vista.findViewById(idChip);
+        if (chip != null) {
+            chip.setOnClickListener(v -> fijarCantidad(tvCantidad, cantidad, valor));
+        }
+    }
+
+    /**
+     * Motivo elegido en los chips; «Otro» toma el texto libre.
+     *
+     * Se lee el texto del chip en vez de duplicar la tabla de motivos en código:
+     * renombrar un chip cambia lo que queda en el historial sin tocar el DAO.
+     */
+    private static String motivoElegido(ChipGroup grupo, TextInputEditText etMotivoOtro) {
+        int idElegido = grupo.getCheckedChipId();
+        if (idElegido == View.NO_ID) {
+            return "";
+        }
+        if (idElegido == R.id.chipMotivoOtro) {
+            return textoDe(etMotivoOtro);
+        }
+        View chip = grupo.findViewById(idElegido);
+        return chip instanceof Chip ? ((Chip) chip).getText().toString().trim() : "";
     }
 
     /**
@@ -250,13 +323,19 @@ public final class MovimientoStockDialog {
         return 0;
     }
 
+    /** Cantidad actual del stepper. */
+    public static int cantidadDelStepper(TextView tvCantidad) {
+        return tvCantidad == null ? -1 : leerCantidad(tvCantidad.getText().toString());
+    }
+
     /**
-     * Convierte la cantidad escrita a entero sin lanzar.
+     * Convierte un texto a entero sin lanzar.
      *
      * La versión anterior hacía {@code Integer.parseInt} directo: escribir
      * "dos" o un número más largo que un int cerraba la app con
      * NumberFormatException. Un texto inválido devuelve -1 y el llamador lo
-     * trata como cantidad inválida.
+     * trata como cantidad inválida. Se conserva pública porque la validación
+     * del stepper la reutiliza y los tests la siguen usando.
      */
     public static int leerCantidad(String texto) {
         if (texto == null || texto.trim().isEmpty()) {
@@ -271,6 +350,7 @@ public final class MovimientoStockDialog {
 
     /** Texto recortado del campo, o cadena vacía si está vacío. */
     private static String textoDe(TextInputEditText campo) {
-        return campo.getText() != null ? campo.getText().toString().trim() : "";
+        return campo != null && campo.getText() != null
+                ? campo.getText().toString().trim() : "";
     }
 }

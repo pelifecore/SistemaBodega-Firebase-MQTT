@@ -142,16 +142,13 @@ public class MovimientoStockDialogTest {
                 }, null, TipoMovimiento.SALIDA, null);
 
         AlertDialog dialogo = ultimoDialogo();
-        TextInputEditText etCantidad = dialogo.findViewById(R.id.etCantidadMovimiento);
-        TextInputEditText etMotivo = dialogo.findViewById(R.id.etMotivoMovimiento);
-        etCantidad.setText("1");
+        TextView motivo = dialogo.findViewById(R.id.tvLabelMotivoMovimiento);
 
         dialogo.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 
         assertFalse("una salida sin motivo no es auditable", registrado[0]);
         assertTrue("el diálogo sigue abierto para corregir", dialogo.isShowing());
-        assertNotNull("el motivo debe quedar marcado como requerido",
-                etMotivo.getError());
+        assertNotNull("el motivo debe quedar marcado como requerido", motivo.getError());
     }
 
     @Test
@@ -173,8 +170,9 @@ public class MovimientoStockDialogTest {
                 () -> avisado[0] = true);
 
         AlertDialog dialogo = ultimoDialogo();
-        ((TextInputEditText) dialogo.findViewById(R.id.etCantidadMovimiento)).setText("1");
-        ((TextInputEditText) dialogo.findViewById(R.id.etMotivoMovimiento)).setText("Venta");
+        // La cantidad por defecto es 1 y el motivo se elige con un chip.
+        ((com.google.android.material.chip.Chip) dialogo.findViewById(R.id.chipMotivoVenta))
+                .setChecked(true);
         dialogo.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 
         assertEquals("se registra como SALIDA", TipoMovimiento.SALIDA, tipoRegistrado[0]);
@@ -235,8 +233,10 @@ public class MovimientoStockDialogTest {
                 () -> avisoDeCierre[0] = true);
 
         AlertDialog dialogo = ultimoDialogo();
-        ((TextInputEditText) dialogo.findViewById(R.id.etCantidadMovimiento)).setText("2");
-        ((TextInputEditText) dialogo.findViewById(R.id.etMotivoMovimiento)).setText("Merma");
+        ((com.google.android.material.chip.Chip) dialogo.findViewById(R.id.chipMotivoMerma))
+                .setChecked(true);
+        // El stepper sube de uno en uno.
+        dialogo.findViewById(R.id.btnSumarCantidad).performClick();
         dialogo.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
 
         assertTrue("guardar avisa al llamador", avisado[0]);

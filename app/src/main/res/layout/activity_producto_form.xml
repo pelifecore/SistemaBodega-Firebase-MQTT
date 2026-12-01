@@ -28,7 +28,7 @@
         android:layout_height="0dp"
         android:fillViewport="true"
         app:layout_constraintTop_toBottomOf="@id/toolbarProductoForm"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/contenedorAccionesProducto"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -49,12 +49,25 @@
                 android:letterSpacing="0.08"
                 android:textColor="@color/primary"/>
 
+            <!-- El SKU se genera solo: el campo aparece únicamente al apagar el
+                 interruptor para escribirlo a mano. -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchSkuAutomatico"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:checked="true"
+                android:text="@string/sku_automatico"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilSkuProducto"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/hint_sku">
+                android:hint="@string/hint_sku"
+                android:visibility="gone">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etSkuProducto"
@@ -312,20 +325,37 @@
                     app:cornerRadius="8dp"/>
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnGuardarProducto"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
-                android:text="@string/btn_guardar_producto"
-                android:textSize="15sp"
-                android:textColor="@color/white"
-                android:backgroundTint="@color/primary"
-                app:cornerRadius="8dp"/>
-
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Acción fija: Guardar no se va con el scroll ni queda bajo la barra de
+         navegación (el inset inferior lo aplica el padding de la raíz). -->
+    <LinearLayout
+        android:id="@+id/contenedorAccionesProducto"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:elevation="4dp"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGuardarProducto"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:minHeight="56dp"
+            android:text="@string/btn_guardar_producto"
+            android:textSize="15sp"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            app:cornerRadius="8dp"/>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

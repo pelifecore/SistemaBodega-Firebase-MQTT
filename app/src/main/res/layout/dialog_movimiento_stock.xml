@@ -1,131 +1,266 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Diálogo de entrada/salida de stock. La validación de la cantidad se hace
-     en el botón positivo para poder mantenerlo abierto si el dato es inválido. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Diálogo de entrada/salida de stock. El contenido va dentro de un
+    NestedScrollView con fillViewport: con el teclado abierto los botones
+    Confirmar y Cancelar del AlertDialog siguen visibles aunque el formulario
+    no quepa. La cantidad se elige con un stepper (nunca baja de 1) y el motivo
+    con chips; el texto libre solo aparece al elegir «Otro».
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scrollDialogMovimiento"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/tvStockActualDialog"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:textColor="@color/primary"/>
-
-    <TextView
-        android:id="@+id/tvLabelTipoMovimiento"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/hint_tipo_movimiento"
-        android:textSize="14sp"
-        android:textColor="@color/text_secondary"/>
-
-    <RadioGroup
-        android:id="@+id/rgTipoMovimiento"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="horizontal">
-
-        <RadioButton
-            android:id="@+id/rbEntrada"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/tipo_entrada"
-            android:textColor="@color/text_primary"/>
-
-        <RadioButton
-            android:id="@+id/rbSalida"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="@string/tipo_salida"
-            android:textColor="@color/text_primary"/>
-    </RadioGroup>
-
-    <!-- El proveedor solo aplica a entradas: la actividad lo oculta cuando se
-         selecciona SALIDA, por eso el contenedor nace visible (ENTRADA es la
-         opción marcada por defecto). -->
     <LinearLayout
-        android:id="@+id/contenedorProveedorMovimiento"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="8dp">
 
+        <TextView
+            android:id="@+id/tvStockActualDialog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:textColor="@color/primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLabelTipoMovimiento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/hint_tipo_movimiento"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <RadioGroup
+            android:id="@+id/rgTipoMovimiento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbEntrada"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:checked="true"
+                android:text="@string/tipo_entrada"
+                android:textColor="@color/text_primary" />
+
+            <RadioButton
+                android:id="@+id/rbSalida"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="16dp"
+                android:text="@string/tipo_salida"
+                android:textColor="@color/text_primary" />
+        </RadioGroup>
+
+        <!-- El proveedor solo aplica a entradas: la actividad lo oculta cuando se
+             selecciona SALIDA, por eso el contenedor nace visible (ENTRADA es la
+             opción marcada por defecto). -->
+        <LinearLayout
+            android:id="@+id/contenedorProveedorMovimiento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilProveedorMovimiento"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_proveedor_movimiento">
+
+                <AutoCompleteTextView
+                    android:id="@+id/spinnerProveedorMovimiento"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:textColor="@color/text_primary" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <!-- Cantidad: stepper de 48dp por control, con el valor siempre visible. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/hint_cantidad_movimiento"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnRestarCantidad"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/desc_restar_cantidad"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@android:drawable/btn_minus" />
+
+            <TextView
+                android:id="@+id/tvCantidadValor"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/cantidad_uno"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnSumarCantidad"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/desc_sumar_cantidad"
+                android:padding="10dp"
+                android:scaleType="centerInside"
+                android:src="@android:drawable/ic_input_add" />
+        </LinearLayout>
+
+        <!-- Atajos de cantidad: un toque carga 1, 5, 10 o 50. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCantidad1"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/cantidad_uno" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCantidad5"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/cantidad_cinco" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCantidad10"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/cantidad_diez" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipCantidad50"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="@string/cantidad_cincuenta" />
+        </LinearLayout>
+
+        <!-- v8 (CU-04 / CU-05): documento que respalda el movimiento. Es opcional:
+             una entrada sin guía o factura sigue siendo válida. -->
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilProveedorMovimiento"
+            android:id="@+id/tilDocumentoMovimiento"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/hint_proveedor_movimiento">
+            android:layout_marginTop="12dp"
+            android:hint="@string/hint_documento_movimiento">
 
-            <AutoCompleteTextView
-                android:id="@+id/spinnerProveedorMovimiento"
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etDocumentoMovimiento"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="none"
-                android:textColor="@color/text_primary"/>
+                android:inputType="text"
+                android:textColor="@color/text_primary" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- v8 (CU-05): el motivo explica por qué salió el stock. En una salida
+             es obligatorio; en una entrada queda como observación. -->
+        <TextView
+            android:id="@+id/tvLabelMotivoMovimiento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/label_motivo_movimiento"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/grupoMotivoMovimiento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMotivoVenta"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/motivo_venta" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMotivoMerma"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/motivo_merma" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMotivoDevolucion"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:text="@string/motivo_devolucion" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipMotivoOtro"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp"
+                android:text="@string/motivo_otro" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <!-- Solo al elegir «Otro» se pide el texto libre. -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilMotivoOtro"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="@string/hint_motivo_otro"
+            android:visibility="gone">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etMotivoOtro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text"
+                android:maxLines="2"
+                android:textColor="@color/text_primary" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilCantidadMovimiento"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="@string/hint_cantidad_movimiento">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etCantidadMovimiento"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="number"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_placeholder"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- v8 (CU-04 / CU-05): documento que respalda el movimiento. Es opcional:
-         una entrada sin guía o factura sigue siendo válida. -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilDocumentoMovimiento"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="@string/hint_documento_movimiento">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etDocumentoMovimiento"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="text"
-            android:textColor="@color/text_primary"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- v8 (CU-05): el motivo explica por qué salió el stock. En una salida es
-         obligatorio; en una entrada queda como observación libre. -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilMotivoMovimiento"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="@string/hint_motivo_movimiento">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etMotivoMovimiento"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="textMultiLine"
-            android:textColor="@color/text_primary"/>
-    </com.google.android.material.textfield.TextInputLayout>
-
-</LinearLayout>
+</androidx.core.widget.NestedScrollView>

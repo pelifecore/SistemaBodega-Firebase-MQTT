@@ -4,14 +4,32 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.android.sistemabodegaappandroid.model.Producto;
+import com.android.sistemabodegaappandroid.ui.InformesActivity;
 
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,15 +38,116 @@ import java.util.regex.Pattern;
  *
  * Igual que el resto de las pruebas de navegación, lee los archivos del
  * proyecto como texto: corre en JVM, sin emulador ni keystore. Cada prueba fija
- * una decisión para que no se pierda en el próximo refactor.
+ * una decisión para que no se pierda en el próximo refactor. Las acciones de
+ * las filas se prueban inflando el layout real: MainActivity no se puede
+ * levantar porque la sesión cifrada necesita el keystore.
  */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
 public class InicioEstadoTest {
+
+    /** Actividad mínima con el tema real para inflar el inicio y tocar filas. */
+    public static class ActividadDePrueba extends AppCompatActivity {
+        @Override
+        protected void onCreate(Bundle savedInstanceState) {
+            setTheme(R.style.Theme_SistemaBodegaAppAndroid);
+            super.onCreate(savedInstanceState);
+        }
+    }
 
     private static final String LAYOUT_INICIO = "activity_main.xml";
     private static final String LAYOUT_MAS = "activity_mas.xml";
     private static final String LAYOUT_BARRA = "include_barra_inferior.xml";
     private static final String LAYOUT_PRODUCTOS = "activity_productos.xml";
     private static final String LAYOUT_INFORMES = "activity_informes.xml";
+
+    private AppCompatActivity actividad() {
+        return Robolectric.buildActivity(ActividadDePrueba.class).setup().get();
+    }
+
+    /**
+     * Tocar una fila de «Reponer hoy» abre el diálogo del producto de esa fila.
+     *
+     * Se usa el mismo método que enlaza la pantalla real: la fila del layout y
+     * el producto de su índice, no una copia de la lógica en la prueba.
+     */
+    @Test
+    public void tocarUnaFilaDeReponerAbreElDialogoDeSuProducto() {
+        AppCompatActivity actividad = actividad();
+        actividad.setContentView(R.layout.activity_main);
+
+        View fila = actividad.findViewById(R.id.filaReponer2);
+        assertNotNull(fila);
+
+        Producto sal = new Producto();
+        sal.setIdProducto(42);
+        sal.setNombre("Sal de mesa 1 kg");
+        sal.setStockActual(1);
+        sal.setStockMinimo(3);
+
+        MainActivity.conectarFilaReponer(actividad, fila, sal, new ArrayList<>(), null, null, null);
+        assertTrue("la fila entera debe ser tocable", fila.isClickable());
+
+        fila.performClick();
+
+        AlertDialog dialogo = (AlertDialog) ShadowDialog.getLatestDialog();
+        assertNotNull("tocar la fila abre el diálogo de movimiento", dialogo);
+        assertTrue("el diálogo queda visible", dialogo.isShowing());
+
+        TextView titulo = dialogo.findViewById(androidx.appcompat.R.id.alertTitle);
+        assertNotNull(titulo);
+        assertTrue("el diálogo es del producto de esa fila",
+                titulo.getText().toString().contains("Sal de mesa 1 kg"));
+
+        TextView stock = dialogo.findViewById(R.id.tvStockActualDialog);
+        assertNotNull(stock);
+        assertTrue("el diálogo trae el stock del producto tocado",
+                stock.getText().toString().contains("1"));
+    }
+
+    /** Tocar un movimiento del día abre Informes en la pestaña de historial. */
+    @Test
+    public void tocarUnaFilaDeMovimientosAbreInformesEnHistorial() {
+        AppCompatActivity actividad = actividad();
+        actividad.setContentView(R.layout.activity_main);
+
+        View fila = actividad.findViewById(R.id.filaMov1);
+        assertNotNull(fila);
+
+        MainActivity.conectarFilaMovimiento(actividad, fila);
+        fila.performClick();
+
+        Intent abierto = shadowOf(actividad).getNextStartedActivity();
+        assertNotNull("tocar el movimiento abre una pantalla", abierto);
+        assertNotNull(abierto.getComponent());
+        assertEquals("va a Informes", InformesActivity.class.getName(),
+                abierto.getComponent().getClassName());
+        assertEquals("abre la pestaña de historial", 1,
+                abierto.getIntExtra(InformesActivity.EXTRA_TAB, 0));
+    }
+
+    /** Las cifras accionables abren el catálogo; la crítica no finge ser botón. */
+    @Test
+    public void lasCifrasDelResumenLlevanAlCatalogoSalvoLaCritica() {
+        AppCompatActivity actividad = actividad();
+        actividad.setContentView(R.layout.activity_main);
+
+        View conStock = actividad.findViewById(R.id.resumenConStock);
+        View total = actividad.findViewById(R.id.resumenTotal);
+        View critico = actividad.findViewById(R.id.resumenCritico);
+
+        assertTrue("«Con stock» es tocable", conStock.isClickable());
+        assertTrue("«Productos» es tocable", total.isClickable());
+        assertFalse("«Stock crítico» no tiene filtro: no debe parecer botón",
+                critico.isClickable());
+
+        MainActivity.conectarResumen(actividad);
+        conStock.performClick();
+        Intent abierto = shadowOf(actividad).getNextStartedActivity();
+        assertNotNull(abierto);
+        assertEquals(ProductosActivity.class.getName(),
+                abierto.getComponent().getClassName());
+    }
 
     /** El inicio muestra las cuatro zonas del diseño, en orden. */
     @Test

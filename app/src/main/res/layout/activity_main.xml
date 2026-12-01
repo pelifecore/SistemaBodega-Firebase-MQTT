@@ -4,6 +4,9 @@
     lo que hay que hacer hoy. Orden: cabecera con la marca, cuerpo con «Reponer
     hoy», «Movimientos de hoy», cifras y aviso, y barra inferior de cinco
     destinos con el escáner al centro. Los datos los carga MainActivity.
+
+    Cada fila es un objetivo táctil completo (ripple + chevron): tocar cualquier
+    punto de la tarjeta abre la acción de esa fila, no solo la pastilla.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -88,12 +91,16 @@
                 android:textStyle="bold" />
 
             <!-- Hasta tres productos bajo el mínimo. Cada fila repite el mismo
-                 esqueleto: nombre, unidades restantes y pastilla «Reponer». -->
+                 esqueleto: nombre, unidades restantes, pastilla «Reponer» real
+                 y chevron. Toda la tarjeta es tocable. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/filaReponer1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -107,7 +114,7 @@
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="12dp">
 
                     <LinearLayout
@@ -137,20 +144,35 @@
                             android:textSize="13sp" />
                     </LinearLayout>
 
-                    <TextView
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/tvReponerPastilla1"
+                        style="@style/Widget.Material3.Button"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_marginStart="10dp"
-                        android:background="@drawable/fondo_pastilla_reponer"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:backgroundTint="@color/superficie_alerta"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
                         android:text="@string/inicio_reponer_pastilla"
+                        android:textAllCaps="false"
                         android:textColor="@color/stock_critico"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textSize="12sp"
+                        app:cornerRadius="22dp"
+                        app:strokeColor="@color/borde_alerta"
+                        app:strokeWidth="1dp" />
+
+                    <ImageView
+                        android:id="@+id/ivChevronReponer1"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/desc_abrir_fila"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -159,6 +181,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -172,7 +197,7 @@
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="12dp">
 
                     <LinearLayout
@@ -202,20 +227,35 @@
                             android:textSize="13sp" />
                     </LinearLayout>
 
-                    <TextView
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/tvReponerPastilla2"
+                        style="@style/Widget.Material3.Button"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_marginStart="10dp"
-                        android:background="@drawable/fondo_pastilla_reponer"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:backgroundTint="@color/superficie_alerta"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
                         android:text="@string/inicio_reponer_pastilla"
+                        android:textAllCaps="false"
                         android:textColor="@color/stock_critico"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textSize="12sp"
+                        app:cornerRadius="22dp"
+                        app:strokeColor="@color/borde_alerta"
+                        app:strokeWidth="1dp" />
+
+                    <ImageView
+                        android:id="@+id/ivChevronReponer2"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/desc_abrir_fila"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -224,6 +264,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -237,7 +280,7 @@
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="12dp">
 
                     <LinearLayout
@@ -267,20 +310,35 @@
                             android:textSize="13sp" />
                     </LinearLayout>
 
-                    <TextView
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/tvReponerPastilla3"
+                        style="@style/Widget.Material3.Button"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="44dp"
                         android:layout_marginStart="10dp"
-                        android:background="@drawable/fondo_pastilla_reponer"
-                        android:paddingStart="10dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="5dp"
+                        android:backgroundTint="@color/superficie_alerta"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minWidth="0dp"
+                        android:minHeight="44dp"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
                         android:text="@string/inicio_reponer_pastilla"
+                        android:textAllCaps="false"
                         android:textColor="@color/stock_critico"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textSize="12sp"
+                        app:cornerRadius="22dp"
+                        app:strokeColor="@color/borde_alerta"
+                        app:strokeWidth="1dp" />
+
+                    <ImageView
+                        android:id="@+id/ivChevronReponer3"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/desc_abrir_fila"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -305,12 +363,16 @@
                 android:textStyle="bold" />
 
             <!-- Hasta tres movimientos del día. El círculo y la cantidad los
-                 pinta MainActivity: verde entrada, rojo salida. -->
+                 pinta MainActivity: verde entrada, rojo salida. La fila abre
+                 el historial de Informes. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/filaMov1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -324,7 +386,7 @@
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="12dp">
 
                     <TextView
@@ -377,6 +439,15 @@
                         android:textColor="@color/stock_ok"
                         android:textSize="15sp"
                         android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/ivChevronMov1"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/desc_abrir_fila"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -385,6 +456,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -398,7 +472,7 @@
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="12dp">
 
                     <TextView
@@ -451,6 +525,15 @@
                         android:textColor="@color/stock_ok"
                         android:textSize="15sp"
                         android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/ivChevronMov2"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/desc_abrir_fila"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -459,6 +542,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="@color/surface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -472,7 +558,7 @@
                     android:orientation="horizontal"
                     android:paddingStart="14dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
+                    android:paddingEnd="10dp"
                     android:paddingBottom="12dp">
 
                     <TextView
@@ -525,6 +611,15 @@
                         android:textColor="@color/stock_ok"
                         android:textSize="15sp"
                         android:textStyle="bold" />
+
+                    <ImageView
+                        android:id="@+id/ivChevronMov3"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:contentDescription="@string/desc_abrir_fila"
+                        android:src="@drawable/ic_chevron_derecha"
+                        app:tint="@color/text_secondary" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -539,7 +634,9 @@
                 android:visibility="gone" />
 
             <!-- Cifras del inventario: el mismo card del prototipo, con las tres
-                 columnas repartidas en peso igual. -->
+                 columnas repartidas en peso igual. «Con stock» y «Productos»
+                 abren el catálogo; «Stock crítico» queda informativo porque el
+                 catálogo todavía no tiene filtro por estado. -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -554,15 +651,19 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="12dp">
+                    android:paddingStart="8dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="8dp">
 
                     <LinearLayout
+                        android:id="@+id/resumenConStock"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 
@@ -584,8 +685,9 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/resumenCritico"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_weight="1"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
@@ -608,9 +710,13 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/resumenTotal"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:layout_weight="1"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center_horizontal"
                         android:orientation="vertical">
 

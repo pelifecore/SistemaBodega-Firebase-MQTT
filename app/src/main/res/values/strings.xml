@@ -342,4 +342,22 @@
          desaparecer y reordenar la barra. -->
     <string name="nav_inicio">Inicio</string>
     <string name="nav_sin_permiso">sin permiso para tu rol</string>
+
+    <!-- Acciones del inicio: filas tocables y atajos del diálogo de movimiento. -->
+    <string name="desc_abrir_fila">Abrir el detalle de esta fila</string>
+    <string name="desc_restar_cantidad">Quitar una unidad</string>
+    <string name="desc_sumar_cantidad">Agregar una unidad</string>
+    <string name="cantidad_uno">1</string>
+    <string name="cantidad_cinco">5</string>
+    <string name="cantidad_diez">10</string>
+    <string name="cantidad_cincuenta">50</string>
+    <string name="label_motivo_movimiento">Motivo</string>
+    <string name="motivo_venta">Venta</string>
+    <string name="motivo_merma">Merma</string>
+    <string name="motivo_devolucion">Devolución</string>
+    <string name="motivo_otro">Otro</string>
+    <string name="hint_motivo_otro">Describe el motivo</string>
+
+    <!-- Alta de producto: el SKU se genera solo salvo que se pida escribirlo. -->
+    <string name="sku_automatico">SKU automático</string>
 </resources>
