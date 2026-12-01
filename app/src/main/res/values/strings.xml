@@ -366,4 +366,7 @@
 
     <!-- Salida al pulgar de las pantallas de segundo nivel. -->
     <string name="volver">Volver</string>
+
+    <!-- Hoja del producto escaneado: cierra sin registrar y vuelve a la cámara. -->
+    <string name="btn_seguir_escaneando">Seguir escaneando</string>
 </resources>

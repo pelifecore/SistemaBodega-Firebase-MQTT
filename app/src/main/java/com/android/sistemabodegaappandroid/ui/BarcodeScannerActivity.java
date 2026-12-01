@@ -318,6 +318,7 @@ public class BarcodeScannerActivity extends AppCompatActivity {
         MaterialButton btnEntrada = dialogView.findViewById(R.id.btnEscaneadoEntrada);
         MaterialButton btnSalida = dialogView.findViewById(R.id.btnEscaneadoSalida);
         MaterialButton btnDetalle = dialogView.findViewById(R.id.btnEscaneadoVerDetalle);
+        MaterialButton btnCerrar = dialogView.findViewById(R.id.btnEscaneadoCerrar);
 
         tvNombre.setText(producto.getNombre());
         tvSku.setText(getString(R.string.label_sku, producto.getSkuCodigo()) + " · Código: " + (producto.getCodigoBarras() != null ? producto.getCodigoBarras() : "-"));
@@ -340,6 +341,10 @@ public class BarcodeScannerActivity extends AppCompatActivity {
             dialog.dismiss();
             abrirFormularioYFinalizar(producto.getIdProducto());
         });
+
+        // Seguir escaneando: cierra sin marcar acción elegida; el
+        // OnDismissListener de abajo reanuda la cámara.
+        btnCerrar.setOnClickListener(v -> dialog.dismiss());
 
         // Si se cierra sin elegir, se vuelve a escuchar la cámara. Con un
         // movimiento en curso queda en pausa hasta que se registre.
