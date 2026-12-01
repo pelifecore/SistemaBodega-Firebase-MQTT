@@ -18,7 +18,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.sistemabodegaappandroid.model.Producto;
+import com.android.sistemabodegaappandroid.model.Proveedor;
+import com.android.sistemabodegaappandroid.model.Usuario;
+import com.android.sistemabodegaappandroid.ui.adapter.InformeStockAdapter;
+import com.android.sistemabodegaappandroid.ui.adapter.ProductoAdapter;
+import com.android.sistemabodegaappandroid.ui.adapter.ProveedorAdapter;
+import com.android.sistemabodegaappandroid.ui.adapter.UsuarioAdapter;
 import com.android.sistemabodegaappandroid.util.BarraInferior;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -216,7 +226,12 @@ public class RenderPantallasTest {
         RecyclerView rv = v.findViewById(R.id.rvProductos);
         if (rv != null) {
             rv.setLayoutManager(new LinearLayoutManager(v.getContext()));
-            rv.setAdapter(new AdapterDemo());
+            // Adaptador REAL de la app con los mismos productos que siembra
+            // DemoSeeder: la captura muestra el semáforo de stock verdadero,
+            // no una imitación de prueba.
+            ProductoAdapter adapter = new ProductoAdapter(producto -> { /* no-op de captura */ });
+            rv.setAdapter(adapter);
+            adapter.updateData(demoProductos());
             // La captura del catálogo baja hasta el final: así se ve que la
             // última tarjeta queda completa por encima de la barra inferior.
             rv.scrollToPosition(3);
@@ -286,49 +301,108 @@ public class RenderPantallasTest {
         texto(v, R.id.tvStatTotalProductos, "12");
         texto(v, R.id.tvStatStockBajo, "2");
         texto(v, R.id.tvStatSinStock, "1");
+        // Listado real con los productos del inventario de demostración: la
+        // captura debe mostrar filas, no la lámpara de lista vacía.
+        RecyclerView rvInf = v.findViewById(R.id.rvInformes);
+        if (rvInf != null) {
+            rvInf.setLayoutManager(new LinearLayoutManager(v.getContext()));
+            InformeStockAdapter informeAdapter = new InformeStockAdapter(producto -> { /* no-op de captura */ });
+            rvInf.setAdapter(informeAdapter);
+            informeAdapter.updateData(demoProductos());
+        }
         // El destino activo lo pinta BarraInferior en tiempo de ejecución.
         BarraInferior.marcarDestino(v, BarraInferior.INFORMES);
         guardar(v, "06-informes");
     }
 
-    /** Adapter mínimo que infla el item real del catálogo con datos de ejemplo. */
-    private static class AdapterDemo extends RecyclerView.Adapter<AdapterDemo.VH> {
+    /**
+     * Inventarios de ejemplo para las capturas: los mismos nombres, códigos y
+     * precios que siembra DemoSeeder, para que la presentación muestre lo
+     * mismo que verá quien instale la app.
+     */
+    private static List<Producto> demoProductos() {
+        List<Producto> lista = new ArrayList<>();
+        lista.add(new Producto(1, "BEB-001", "Agua mineral 1.5 L", null,
+                690, 1190, 48, 12, 1, 1, 1, "Bebidas", "Distribuidora Andina SpA"));
+        lista.add(new Producto(2, "BEB-002", "Bebida cola 1.5 L", null,
+                1150, 1990, 36, 12, 1, 1, 1, "Bebidas", "Distribuidora Andina SpA"));
+        lista.add(new Producto(3, "BEB-003", "Jugo de naranja 1 L", null,
+                890, 1490, 8, 12, 1, 1, 1, "Bebidas", "Distribuidora Andina SpA"));
+        lista.add(new Producto(4, "LAC-001", "Leche entera 1 L", null,
+                780, 1250, 60, 20, 2, 2, 1, "Lácteos", "Lácteos del Valle Ltda"));
+        lista.add(new Producto(6, "LAC-003", "Queso gauda 250 g", null,
+                1850, 2790, 0, 6, 2, 2, 1, "Lácteos", "Lácteos del Valle Ltda"));
+        lista.add(new Producto(7, "ABA-001", "Arroz grado 1 1 kg", null,
+                1050, 1490, 40, 15, 3, 3, 1, "Abarrotes", "Comercial Ovalle Ltda"));
+        lista.add(new Producto(10, "SNK-001", "Galletas surtidas 120 g", null,
+                550, 890, 70, 20, 4, 4, 1, "Snacks", "Snacks del Norte SpA"));
+        return lista;
+    }
 
-        private final String[][] filas = {
-                {"Agua mineral 1.5 L", "BEB-001", "Bebidas", "$1.190", "48 UN"},
-                {"Bebida cola 1.5 L", "BEB-002", "Bebidas", "$1.990", "36 UN"},
-                {"Leche entera 1 L", "LAC-001", "Lácteos", "$1.250", "8 UN"},
-                {"Queso gauda 250 g", "LAC-003", "Lácteos", "$2.790", "0 UN"},
-        };
+    private static List<Proveedor> demoProveedores() {
+        List<Proveedor> lista = new ArrayList<>();
+        lista.add(new Proveedor(1, "Distribuidora Andina SpA", "76.543.210-8",
+                "ventas@andina.cl", "+56 9 8877 1122", "Av. La Serena 1450, Coquimbo", 1));
+        lista.add(new Proveedor(2, "Lácteos del Valle Ltda", "77.123.456-9",
+                "pedidos@lacteosdelvalle.cl", "+56 9 5544 3322", "Camino El Romero 220, Ovalle", 1));
+        lista.add(new Proveedor(3, "Comercial Ovalle Ltda", "78.987.654-3",
+                "contacto@comercialovalle.cl", "+56 53 234 5678", "Benjamín Vicuña Mackenna 320, Ovalle", 1));
+        lista.add(new Proveedor(4, "Snacks del Norte SpA", "79.456.123-5",
+                "rutas@snacksnorte.cl", "+56 9 6611 9900", "Ruta D-43 km 4, Ovalle", 1));
+        return lista;
+    }
 
-        static class VH extends RecyclerView.ViewHolder {
-            VH(View v) {
-                super(v);
-            }
+    private static List<Usuario> demoUsuarios() {
+        List<Usuario> lista = new ArrayList<>();
+        lista.add(new Usuario(2, "cajera.maria", "María Rojas", "1111", 3, "Vendedor", 1));
+        lista.add(new Usuario(3, "bodega.pedro", "Pedro Salinas", "2222", 2, "Operador", 1));
+        lista.add(new Usuario(4, "supervisora.ana", "Ana Vergara", "3333", 1, "Administrador", 1));
+        lista.add(new Usuario(5, "refuerzo.luis", "Luis Soto", "4444", 3, "Vendedor", 0));
+        return lista;
+    }
+
+    /**
+     * Proveedores: el listado real de la app con los cuatro contactos del
+     * inventario de demostración.
+     */
+    @Test
+    public void proveedores() {
+        View v = inflar(R.layout.activity_proveedores);
+        RecyclerView rv = v.findViewById(R.id.rvProveedores);
+        if (rv != null) {
+            rv.setLayoutManager(new LinearLayoutManager(v.getContext()));
+            rv.setAdapter(new ProveedorAdapter(demoProveedores(),
+                    new ProveedorAdapter.OnProveedorActionListener() {
+                        @Override
+                        public void onProveedorClick(Proveedor proveedor) {
+                            // no-op de captura
+                        }
+
+                        @Override
+                        public void onDeshabilitar(Proveedor proveedor) {
+                            // no-op de captura
+                        }
+                    }));
         }
+        guardar(v, "12-proveedores");
+    }
 
-        @Override
-        public VH onCreateViewHolder(ViewGroup parent, int viewType) {
-            return new VH(LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.item_producto, parent, false));
+    /**
+     * Usuarios y roles: infla el fragmento real de usuarios y le pasa el
+     * adaptador real con las cuentas de demostración (una inactiva), así la
+     * captura muestra la lista con su interruptor y sus roles, sin depender
+     * de SessionManager (preferencias cifradas que no existen en la JVM).
+     */
+    @Test
+    public void usuarios() {
+        View v = inflar(R.layout.fragment_usuarios);
+        RecyclerView rv = v.findViewById(R.id.rvUsuarios);
+        if (rv != null) {
+            rv.setLayoutManager(new LinearLayoutManager(v.getContext()));
+            rv.setAdapter(new UsuarioAdapter(demoUsuarios(), null, null));
         }
-
-        @Override
-        public void onBindViewHolder(VH holder, int position) {
-            String[] f = filas[position];
-            View v = holder.itemView;
-            texto(v, R.id.tvNombreProducto, f[0]);
-            texto(v, R.id.tvSkuProducto, f[1]);
-            texto(v, R.id.tvCategoriaProducto, f[2]);
-            texto(v, R.id.tvPrecioProducto, f[3]);
-            texto(v, R.id.tvStockProducto, f[4]);
-            texto(v, R.id.tvProveedorProducto, "Distribuidora Andina");
-        }
-
-        @Override
-        public int getItemCount() {
-            return filas.length;
-        }
+        visibilidad(v, R.id.tvEmptyUsuarios, View.GONE);
+        guardar(v, "14-usuarios-roles");
     }
 
 
@@ -434,9 +508,7 @@ public class RenderPantallasTest {
     /** Segundo nivel administrativo: mismas pantallas con la salida al pulgar. */
     @Test
     public void segundoNivel() {
-        guardar(inflar(R.layout.activity_proveedores), "12-proveedores");
         guardar(inflar(R.layout.activity_ubicacion_empresa), "13-ubicacion");
-        guardar(inflar(R.layout.activity_user_role_admin), "14-usuarios-roles");
         // Alta de proveedor con su pie fijo (Volver + Guardar) a la vista.
         guardar(inflar(R.layout.activity_proveedor_form), "15-proveedor-form");
     }

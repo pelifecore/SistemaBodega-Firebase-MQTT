@@ -21,7 +21,9 @@ import com.android.sistemabodegaappandroid.db.DatabaseHelper;
 public final class DemoSeeder {
 
     private static final String PREFS = "demo";
-    private static final String CLAVE = "sembrado_v1";
+    // v2: si una instalación anterior guardó la marca sin datos en las tablas
+    // (sema fallado a mitad), esta versión reintenta la siembra una vez.
+    private static final String CLAVE = "sembrado_v2";
     private static final String CLAVE_USUARIOS = "usuarios_sembrado_v1";
     private static final String TAG = "DemoSeeder";
 
