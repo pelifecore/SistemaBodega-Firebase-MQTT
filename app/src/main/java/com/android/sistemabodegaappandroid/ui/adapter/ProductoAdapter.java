@@ -16,11 +16,11 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.sistemabodegaappandroid.R;
+import com.android.sistemabodegaappandroid.util.FormatoMoneda;
 import com.android.sistemabodegaappandroid.model.Producto;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Adaptador del listado de productos (RF-04).
@@ -106,8 +106,9 @@ public class ProductoAdapter extends ListAdapter<Producto, ProductoAdapter.Produ
                 vacioATexto(producto.getRazonSocialProveedor(),
                         holder.itemView.getContext().getString(R.string.sin_proveedor))));
 
-        // Moneda formateada según la locale del dispositivo, no con coma fija.
-        String precio = String.format(Locale.getDefault(), "$%,.2f", producto.getPrecioVenta());
+        // Peso chileno sin centavos: "$1.490", nunca "$1,490.00", que en Chile
+        // se lee como un monto mil veces mayor.
+        String precio = FormatoMoneda.pesos(producto.getPrecioVenta());
         holder.tvPrecioProducto.setText(holder.itemView.getContext().getString(
                 R.string.label_precio_venta, precio));
 

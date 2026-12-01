@@ -758,6 +758,11 @@ public class ProductoFormActivity extends AppCompatActivity {
 
     /** Punto decimal fijo: el campo es de tipo numberDecimal y no admite comas. */
     private String formatearDecimalEdicion(double valor) {
+        // Sin centavos cuando el monto es entero: en pesos chilenos "1250" se
+        // lee mejor que "1250.00", y el campo sigue aceptando decimales.
+        if (valor == Math.rint(valor)) {
+            return String.format(Locale.US, "%.0f", valor);
+        }
         return String.format(Locale.US, "%.2f", valor);
     }
 }

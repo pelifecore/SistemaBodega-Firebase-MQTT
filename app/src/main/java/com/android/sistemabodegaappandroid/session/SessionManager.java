@@ -3,6 +3,7 @@ package com.android.sistemabodegaappandroid.session;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
@@ -24,14 +25,63 @@ public class SessionManager {
     private static final String KEY_ROLE_ID = "roleId";
     private static final String KEY_ROLE_NAME = "roleName";
 
+    /** Milisegundos que se reutiliza la lectura de permisos del rol. */
+    private static final long VIGENCIA_PERMISOS_MS = 2000;
+
+    // Abrir las preferencias cifradas crea una MasterKey del keystore y levanta
+    // Tink: son cientos de milisegundos, y se pagaban varias veces por pantalla
+    // (una por cada destino de la barra inferior que consulta permisos). Una
+    // sola instancia por proceso.
+    private static volatile SharedPreferences prefCacheada;
+    private static volatile DatabaseHelper dbCacheado;
+    private static final Object CANDADO = new Object();
+    private static int rolDePermisos = -1;
+    private static String permisosDeRol = "";
+    private static long leidosEn = 0L;
+
     private final SharedPreferences pref;
     private final SharedPreferences.Editor editor;
     private final Context context;
 
     public SessionManager(Context context) {
-        this.context = context;
-        pref = abrirPreferenciasCifradas(context);
+        this.context = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
+        pref = preferencias(this.context);
         editor = pref.edit();
+    }
+
+    /**
+     * Preferencias cifradas compartidas por todas las pantallas del proceso.
+     *
+     * El costo está en la MasterKey y en cargar el archivo cifrado, no en leer
+     * una clave. Compartir la instancia no relaja nada: el archivo en disco
+     * sigue cifrado igual.
+     */
+    private static SharedPreferences preferencias(Context contexto) {
+        SharedPreferences local = prefCacheada;
+        if (local != null) {
+            return local;
+        }
+        synchronized (CANDADO) {
+            if (prefCacheada == null) {
+                prefCacheada = abrirPreferenciasCifradas(contexto);
+            }
+            return prefCacheada;
+        }
+    }
+
+    /** Ayudante de base compartido: abrir SQLite por pantalla también se nota. */
+    private static DatabaseHelper baseDeDatos(Context contexto) {
+        DatabaseHelper local = dbCacheado;
+        if (local != null) {
+            return local;
+        }
+        synchronized (CANDADO) {
+            if (dbCacheado == null) {
+                dbCacheado = new DatabaseHelper(contexto);
+            }
+            return dbCacheado;
+        }
     }
 
     /**
@@ -126,7 +176,33 @@ public class SessionManager {
         if (idRol <= 0) {
             return false;
         }
-        return Permisos.tiene(new DatabaseHelper(context).getPermisosDeRol(idRol), permiso);
+        return Permisos.tiene(permisosDelRol(idRol), permiso);
+    }
+
+    /**
+     * Permisos del rol, con una ventana corta de reutilización.
+     *
+     * La barra inferior pregunta tres permisos y cada pantalla agrega los
+     * suyos: eran cuatro o cinco consultas a disco por cada cambio de pantalla.
+     * Con dos segundos de vigencia un cambio de permisos hecho por el
+     * administrador se sigue viendo al instante al abrir otro módulo, sin pagar
+     * la consulta en cada toque.
+     */
+    private String permisosDelRol(int idRol) {
+        long ahora = SystemClock.elapsedRealtime();
+        if (idRol == rolDePermisos && ahora - leidosEn < VIGENCIA_PERMISOS_MS) {
+            return permisosDeRol;
+        }
+        synchronized (CANDADO) {
+            if (idRol == rolDePermisos
+                    && SystemClock.elapsedRealtime() - leidosEn < VIGENCIA_PERMISOS_MS) {
+                return permisosDeRol;
+            }
+            permisosDeRol = baseDeDatos(context).getPermisosDeRol(idRol);
+            rolDePermisos = idRol;
+            leidosEn = SystemClock.elapsedRealtime();
+            return permisosDeRol;
+        }
     }
 
     public void logoutUser() {
