@@ -35,6 +35,7 @@ public class MasActivity extends AppCompatActivity {
     private View filaCategorias;
     private View filaUbicacion;
     private View filaUsuarios;
+    private View filaAjustes;
     private View filaCerrarSesion;
 
     @Override
@@ -58,7 +59,15 @@ public class MasActivity extends AppCompatActivity {
         filaCategorias = findViewById(R.id.filaCategorias);
         filaUbicacion = findViewById(R.id.filaUbicacion);
         filaUsuarios = findViewById(R.id.filaUsuarios);
+        filaAjustes = findViewById(R.id.filaAjustes);
         filaCerrarSesion = findViewById(R.id.filaCerrarSesion);
+
+        // «Ajustes» todavía no tiene pantalla: la fila se queda en la lista,
+        // atenuada y sin responder al toque (el layout ya la trae sin ripple).
+        filaAjustes.setEnabled(false);
+        filaAjustes.setClickable(false);
+        filaAjustes.setFocusable(false);
+        filaAjustes.setAlpha(0.38f);
 
         // RF-27: mismas reglas que el inicio, aplicadas a las filas.
         MainActivity.aplicarPermisosDeMas(filaUsuarios, filaCategorias, filaProveedores,

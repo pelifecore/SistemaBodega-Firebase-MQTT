@@ -34,6 +34,20 @@
         android:id="@+id/viewPager"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="84dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+    <!-- Salida al pulgar: el paginador termina por encima del botón, así la
+         última fila de usuarios o roles no queda debajo. -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVolver"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="16dp"
+        android:text="@string/volver" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

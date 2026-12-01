@@ -2,8 +2,11 @@ package com.android.sistemabodegaappandroid.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -35,11 +38,18 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Módulo de Informes de Stock y Consulta de Historial (CU-06 / RF-19 / RF-21 / RF-22).
  */
 public class InformesActivity extends AppCompatActivity {
+
+    private static final String TAG = "InformesActivity";
+
+    /** El buscador escribe en cada tecla: se espera a que el usuario pare. */
+    private static final long RETRASO_BUSQUEDA_MS = 250;
 
     private DatabaseHelper dbHelper;
     private ProductoDao productoDao;
@@ -65,10 +75,14 @@ public class InformesActivity extends AppCompatActivity {
     private Spinner spinnerTipoHistorial;
 
     private final List<Categoria> listaCategorias = new ArrayList<>();
+    private ArrayAdapter<String> adapterCategorias;
     private int idCategoriaSeleccionada = 0;
     private String estadoSeleccionado = "TODOS";
     private String tipoHistorial = "TODOS";
     private int tabActual = 0; // 0: Informe Stock, 1: Historial
+
+    /** Consultas de la pantalla: SELECT en un hilo propio, resultado en el de UI. */
+    private ConsultasInformes consultas;
 
     /** Pestaña a abrir al entrar (0 stock, 1 historial). La barra no lo usa. */
     public static final String EXTRA_TAB = "extra_tab";
@@ -90,6 +104,7 @@ public class InformesActivity extends AppCompatActivity {
 
         dbHelper = new DatabaseHelper(this);
         productoDao = new ProductoDao(dbHelper);
+        consultas = new ConsultasInformes();
 
         // Informes es raíz: sin flecha de subida. La salida es la barra inferior.
         // La pestaña de historial se abre por EXTRA_TAB, no por la barra.
@@ -132,32 +147,35 @@ public class InformesActivity extends AppCompatActivity {
     }
 
     private void configurarSpinners() {
-        // Cargar categorías
+        // Las categorías se leen de la base en el hilo de consultas: la pantalla
+        // se arma con «Todas» y la lista real llega al hilo principal.
         listaCategorias.clear();
-        Categoria todas = new Categoria(0, getString(R.string.filter_categoria_todas), "", 1);
-        listaCategorias.add(todas);
-        listaCategorias.addAll(dbHelper.getCategoriasActivas());
+        listaCategorias.add(new Categoria(0, getString(R.string.filter_categoria_todas), "", 1));
 
         List<String> nombresCat = new ArrayList<>();
         for (Categoria c : listaCategorias) {
             nombresCat.add(c.getNombreCategoria());
         }
 
-        ArrayAdapter<String> adapterCat = new ArrayAdapter<>(this,
+        adapterCategorias = new ArrayAdapter<>(this,
                 android.R.layout.simple_spinner_item, nombresCat);
-        adapterCat.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinnerCategoria.setAdapter(adapterCat);
+        adapterCategorias.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinnerCategoria.setAdapter(adapterCategorias);
 
         spinnerCategoria.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                idCategoriaSeleccionada = listaCategorias.get(position).getIdCategoria();
-                actualizarVistaActual();
+                if (position < listaCategorias.size()) {
+                    idCategoriaSeleccionada = listaCategorias.get(position).getIdCategoria();
+                    actualizarVistaActual();
+                }
             }
 
             @Override
             public void onNothingSelected(AdapterView<?> parent) {}
         });
+
+        consultas.pedir(0, () -> dbHelper.getCategoriasActivas(), this::aplicarCategorias);
 
         // Cargar estados de stock
         String[] estados = {
@@ -213,6 +231,24 @@ public class InformesActivity extends AppCompatActivity {
         });
     }
 
+    /** Completa el combo de categorías cuando la consulta vuelve al hilo de UI. */
+    private void aplicarCategorias(List<Categoria> activas) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        listaCategorias.clear();
+        listaCategorias.add(new Categoria(0, getString(R.string.filter_categoria_todas), "", 1));
+        if (activas != null) {
+            listaCategorias.addAll(activas);
+        }
+
+        adapterCategorias.clear();
+        for (Categoria c : listaCategorias) {
+            adapterCategorias.add(c.getNombreCategoria());
+        }
+        adapterCategorias.notifyDataSetChanged();
+    }
+
     private void configurarBuscadorYTabs() {
         etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
@@ -223,7 +259,8 @@ public class InformesActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
-                actualizarVistaActual();
+                // Cada tecla cancela la búsqueda pendiente y reprograma la nueva.
+                solicitarCarga(RETRASO_BUSQUEDA_MS);
             }
         });
 
@@ -256,18 +293,53 @@ public class InformesActivity extends AppCompatActivity {
     }
 
     private void actualizarVistaActual() {
-        if (tabActual == 0) {
-            cargarInformeStock();
+        solicitarCarga(0);
+    }
+
+    /**
+     * Pide los datos de la pestaña actual. El SELECT corre en {@link #consultas}
+     * y el resultado se aplica en el hilo principal.
+     *
+     * @param retrasoMs 0 para spinners, tabuladores y onResume; 250 para el buscador.
+     */
+    private void solicitarCarga(long retrasoMs) {
+        if (consultas == null || productoDao == null) {
+            return;
+        }
+
+        final int tab = tabActual;
+        final int categoria = idCategoriaSeleccionada;
+        final String estado = estadoSeleccionado;
+        final String tipo = tipoHistorial;
+        final String busqueda = textoBuscador();
+
+        if (tab == 0) {
+            consultas.pedir(retrasoMs,
+                    () -> productoDao.getInformeProductos(categoria, estado, busqueda),
+                    productos -> {
+                        if (tabActual == 0) {
+                            aplicarInformeStock(productos);
+                        }
+                    });
         } else {
-            cargarHistorialMovimientos();
+            consultas.pedir(retrasoMs,
+                    () -> productoDao.getHistorialMovimientosGeneral(0, tipo, busqueda),
+                    movimientos -> {
+                        if (tabActual == 1) {
+                            aplicarHistorialMovimientos(movimientos);
+                        }
+                    });
         }
     }
 
-    private void cargarInformeStock() {
-        String busqueda = etBuscar.getText() != null ? etBuscar.getText().toString() : "";
-        List<Producto> productos = productoDao.getInformeProductos(
-                idCategoriaSeleccionada, estadoSeleccionado, busqueda);
+    private String textoBuscador() {
+        return etBuscar.getText() != null ? etBuscar.getText().toString() : "";
+    }
 
+    private void aplicarInformeStock(List<Producto> productos) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
         informeAdapter.updateData(productos);
 
         // Calcular métricas
@@ -294,11 +366,12 @@ public class InformesActivity extends AppCompatActivity {
         }
     }
 
-    private void cargarHistorialMovimientos() {
+    private void aplicarHistorialMovimientos(List<Movimiento> movimientos) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
         // Se filtra por el texto del buscador (nombre o SKU) y nunca por el
         // estado del stock: ese combo era el que dejaba la lista vacía.
-        String busqueda = etBuscar.getText() != null ? etBuscar.getText().toString() : "";
-        List<Movimiento> movimientos = productoDao.getHistorialMovimientosGeneral(0, tipoHistorial, busqueda);
         movimientoAdapter.updateData(movimientos);
 
         boolean vacio = movimientos.isEmpty();
@@ -309,9 +382,17 @@ public class InformesActivity extends AppCompatActivity {
     }
 
     private void exportarInformeDialog() {
-        String busqueda = etBuscar.getText() != null ? etBuscar.getText().toString() : "";
-        List<Producto> productos = productoDao.getInformeProductos(
-                idCategoriaSeleccionada, estadoSeleccionado, busqueda);
+        // El informe se arma en el hilo de consultas y el diálogo se abre después.
+        consultas.pedir(0,
+                () -> productoDao.getInformeProductos(idCategoriaSeleccionada,
+                        estadoSeleccionado, textoBuscador()),
+                this::mostrarDialogoExportacion);
+    }
+
+    private void mostrarDialogoExportacion(List<Producto> productos) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
 
         StringBuilder reporte = new StringBuilder();
         reporte.append("=== INFORME DE STOCK - BODEGA EXPRESS ===\n");
@@ -349,5 +430,95 @@ public class InformesActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         actualizarVistaActual();
+    }
+
+    @Override
+    protected void onDestroy() {
+        // El hilo vive con la pantalla: no queda nada corriendo al salir.
+        if (consultas != null) {
+            consultas.cerrar();
+            consultas = null;
+        }
+        super.onDestroy();
+    }
+
+    /**
+     * Consultas de la pantalla fuera del hilo principal.
+     *
+     * Un solo hilo de fondo ejecuta el SELECT y el Handler del hilo principal
+     * entrega el resultado (equivalente a runOnUiThread). {@code pedir} cancela
+     * la espera anterior: el buscador no dispara una consulta por tecla. Se
+     * separa de la Activity para poder probar el cambio de hilo y el debounce
+     * sin abrir la pantalla (la sesión cifrada no existe en la JVM).
+     */
+    public static final class ConsultasInformes {
+
+        public interface Consulta<T> {
+            T ejecutar();
+        }
+
+        public interface Entrega<T> {
+            void entregar(T resultado);
+        }
+
+        private final ExecutorService hilo;
+        private final Handler ui;
+        private Runnable enEspera;
+        private int turno;
+
+        public ConsultasInformes() {
+            this(Executors.newSingleThreadExecutor(tarea -> {
+                Thread hiloConsultas = new Thread(tarea, "informes-db");
+                hiloConsultas.setDaemon(true);
+                return hiloConsultas;
+            }), new Handler(Looper.getMainLooper()));
+        }
+
+        ConsultasInformes(ExecutorService hilo, Handler ui) {
+            this.hilo = hilo;
+            this.ui = ui;
+        }
+
+        /** Programa una consulta; el retraso es el debounce del buscador. */
+        public <T> void pedir(long retrasoMs, Consulta<T> consulta, Entrega<T> entrega) {
+            cancelarEspera();
+            final int miTurno = ++turno;
+
+            Runnable trabajo = () -> {
+                final T resultado;
+                try {
+                    resultado = consulta.ejecutar();
+                } catch (RuntimeException e) {
+                    // Una consulta fallida no debe tumbar la pantalla; se
+                    // descarta y la vista conserva lo último que mostró.
+                    Log.w(TAG, "Consulta de informes fallida", e);
+                    return;
+                }
+                ui.post(() -> {
+                    if (miTurno == turno) {
+                        entrega.entregar(resultado);
+                    }
+                });
+            };
+
+            if (retrasoMs > 0) {
+                enEspera = () -> hilo.execute(trabajo);
+                ui.postDelayed(enEspera, retrasoMs);
+            } else {
+                hilo.execute(trabajo);
+            }
+        }
+
+        public void cerrar() {
+            cancelarEspera();
+            hilo.shutdownNow();
+        }
+
+        private void cancelarEspera() {
+            if (enEspera != null) {
+                ui.removeCallbacks(enEspera);
+                enEspera = null;
+            }
+        }
     }
 }

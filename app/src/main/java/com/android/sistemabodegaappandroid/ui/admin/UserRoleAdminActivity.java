@@ -17,6 +17,7 @@ import com.android.sistemabodegaappandroid.model.Usuario;
 import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 import com.android.sistemabodegaappandroid.util.Permisos;
@@ -50,6 +51,12 @@ public class UserRoleAdminActivity extends AppCompatActivity {
         toolbar.setTitleTextColor(getColor(R.color.white));
         toolbar.setNavigationIcon(R.drawable.ic_arrow_back);
         toolbar.setNavigationOnClickListener(v -> finish());
+
+        // Salida al pulgar, al pie de la pantalla.
+        MaterialButton btnVolver = findViewById(R.id.btnVolver);
+        if (btnVolver != null) {
+            btnVolver.setOnClickListener(v -> finish());
+        }
 
         TabLayout tabLayout = findViewById(R.id.tabLayout);
         ViewPager2 viewPager = findViewById(R.id.viewPager);

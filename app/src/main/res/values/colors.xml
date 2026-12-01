@@ -16,7 +16,9 @@
     <color name="surface">#FFFFFF</color>
     <color name="text_primary">#22282A</color>
     <color name="text_secondary">#5C666B</color>
-    <color name="text_placeholder">#6E767C</color>
+    <!-- El placeholder debe leerse sobre el crema #FFFAF4: #6A7278 mide
+         4.71:1 (AA); el anterior #6E767C daba 4.45:1 y se quedaba corto. -->
+    <color name="text_placeholder">#6A7278</color>
     <color name="outline">#D8D2C6</color>
 
     <!-- Estados de inventario del listado de productos (semáforo de stock) -->

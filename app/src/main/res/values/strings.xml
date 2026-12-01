@@ -360,4 +360,10 @@
 
     <!-- Alta de producto: el SKU se genera solo salvo que se pida escribirlo. -->
     <string name="sku_automatico">SKU automático</string>
+
+    <!-- Escáner: aviso cuando el campo manual quedó vacío o no es un código. -->
+    <string name="msg_codigo_invalido">Ingrese o enfoque un código de barras válido</string>
+
+    <!-- Salida al pulgar de las pantallas de segundo nivel. -->
+    <string name="volver">Volver</string>
 </resources>

@@ -242,7 +242,7 @@ public class BarcodeScannerActivity extends AppCompatActivity {
     /** CU-07 Flujo principal y alternativos de consulta por código de barras. */
     private void procesarCodigo(String codigo) {
         if (codigo == null || codigo.trim().isEmpty()) {
-            Toast.makeText(this, "Ingrese o enfoque un código de barras válido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.msg_codigo_invalido, Toast.LENGTH_SHORT).show();
             return;
         }
         if (productoDao == null) {

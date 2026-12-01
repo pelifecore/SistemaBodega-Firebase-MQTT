@@ -272,12 +272,14 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Ajustes: todavía sin pantalla, queda visible pero deshabilitado. -->
+            <!-- Ajustes: todavía sin pantalla. Queda visible, atenuada y sin
+                 chevron ni ripple; MasActivity además la deshabilita. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/filaAjustes"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="9dp"
+                android:alpha="0.38"
                 android:clickable="false"
                 android:enabled="false"
                 android:focusable="false"

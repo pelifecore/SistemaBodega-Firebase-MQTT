@@ -71,6 +71,12 @@ public class ProveedoresActivity extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(v -> finish());
         }
 
+        // Salida al pulgar, al pie de la lista (no tapa el FAB).
+        View btnVolver = findViewById(R.id.btnVolver);
+        if (btnVolver != null) {
+            btnVolver.setOnClickListener(v -> finish());
+        }
+
         adapter = new ProveedorAdapter(Collections.emptyList(), new ProveedorAdapter.OnProveedorActionListener() {
             @Override
             public void onProveedorClick(Proveedor proveedor) {

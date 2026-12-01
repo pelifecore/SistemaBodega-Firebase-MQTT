@@ -8,11 +8,13 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -21,6 +23,7 @@ import com.android.sistemabodegaappandroid.util.BarraInferior;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -367,5 +370,72 @@ public class RenderPantallasTest {
         BarraInferior.habilitar(v.findViewById(R.id.navEscanear), false);
         BarraInferior.habilitar(v.findViewById(R.id.navInformes), false);
         guardar(v, "11-barra-sin-permiso");
+    }
+
+    /**
+     * Segundo nivel: las cuatro pantallas llevan la salida al pulgar de 52dp,
+     * de ancho completo y con el texto «Volver».
+     */
+    @Test
+    public void laSalidaAlPulgarEstaEnLasPantallasDeSegundoNivel() {
+        int[] layouts = {R.layout.activity_categorias, R.layout.activity_proveedores,
+                R.layout.activity_ubicacion_empresa, R.layout.activity_user_role_admin};
+
+        for (int layout : layouts) {
+            View v = inflar(layout);
+            View volver = v.findViewById(R.id.btnVolver);
+            assertNotNull("falta la salida al pulgar en el layout " + layout, volver);
+            assertTrue("debe ser un MaterialButton de Material 3",
+                    volver instanceof com.google.android.material.button.MaterialButton);
+            assertEquals("52dp de alto", (int) (52 * v.getResources().getDisplayMetrics().density),
+                    volver.getLayoutParams().height);
+            assertEquals("el botón dice Volver", "Volver", ((TextView) volver).getText().toString());
+        }
+    }
+
+    /** En Categorías el botón está por debajo del FAB: no lo tapa. */
+    @Test
+    public void elVolverDeCategoriasNoTapaElFab() {
+        View v = inflar(R.layout.activity_categorias);
+        v.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1688, View.MeasureSpec.EXACTLY));
+        v.layout(0, 0, 780, 1688);
+
+        View volver = v.findViewById(R.id.btnVolver);
+        View fab = v.findViewById(R.id.fabAgregarCategoria);
+        assertNotNull(volver);
+        assertNotNull(fab);
+        assertTrue("el FAB debe quedar por encima del botón Volver",
+                yAbsoluto(fab) + fab.getHeight() <= yAbsoluto(volver));
+    }
+
+    /** El botón Volver de Categorías existe y cierra la pantalla al tocarlo. */
+    @Test
+    public void elBotonVolverDeCategoriasCierraLaPantalla() {
+        PantallaDePrueba pantalla = Robolectric.buildActivity(PantallaDePrueba.class).setup().get();
+        pantalla.setContentView(R.layout.activity_categorias);
+
+        View volver = pantalla.findViewById(R.id.btnVolver);
+        assertNotNull("falta el botón Volver en Categorías", volver);
+        CategoriasActivity.conectarVolver(pantalla);
+
+        assertTrue("el botón Volver debe ser tocable", volver.performClick());
+        assertTrue("Volver debe cerrar la pantalla", pantalla.isFinishing());
+    }
+
+    /** Anfitrión mínimo: solo aporta una Activity para tocar el botón. */
+    public static class PantallaDePrueba extends AppCompatActivity {
+        @Override
+        protected void onCreate(Bundle estado) {
+            super.onCreate(estado);
+        }
+    }
+
+    /** Segundo nivel administrativo: mismas pantallas con la salida al pulgar. */
+    @Test
+    public void segundoNivel() {
+        guardar(inflar(R.layout.activity_proveedores), "12-proveedores");
+        guardar(inflar(R.layout.activity_ubicacion_empresa), "13-ubicacion");
+        guardar(inflar(R.layout.activity_user_role_admin), "14-usuarios-roles");
     }
 }

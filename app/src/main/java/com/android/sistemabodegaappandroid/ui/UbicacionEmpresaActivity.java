@@ -62,6 +62,12 @@ public class UbicacionEmpresaActivity extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(v -> finish());
         }
 
+        // Salida al pulgar, al pie de la pantalla.
+        MaterialButton btnVolver = findViewById(R.id.btnVolver);
+        if (btnVolver != null) {
+            btnVolver.setOnClickListener(v -> finish());
+        }
+
         MaterialButton btnAbrirMaps = findViewById(R.id.btnAbrirGoogleMaps);
         MaterialButton btnComoLlegar = findViewById(R.id.btnComoLlegar);
 

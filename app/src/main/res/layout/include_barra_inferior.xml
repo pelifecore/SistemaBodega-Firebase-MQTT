@@ -131,25 +131,26 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <!-- El círculo de 56dp vive en una fila de 32dp (la altura de la
+            <!-- El círculo de 48dp vive en una fila de 32dp (la altura de la
                  pastilla) para que su etiqueta quede a la misma altura que las
-                 demás; el círculo sobresale sin recortarse. -->
+                 demás; el círculo sobresale sin recortarse. Con 48dp y un aro
+                 de 4dp en surface deja de competir con la pastilla activa. -->
             <FrameLayout
-                android:layout_width="56dp"
+                android:layout_width="48dp"
                 android:layout_height="32dp"
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/fondoNavEscanear"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="center"
                     app:cardBackgroundColor="@color/accent"
-                    app:cardCornerRadius="28dp"
+                    app:cardCornerRadius="24dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/surface"
-                    app:strokeWidth="3dp">
+                    app:strokeWidth="4dp">
 
                     <ImageView
                         android:id="@+id/iconoNavEscanear"

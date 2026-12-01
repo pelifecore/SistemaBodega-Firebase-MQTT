@@ -82,6 +82,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:text="@string/btn_registrar_salida"
+                android:textColor="@color/text_primary"
                 app:backgroundTint="@color/accent"/>
         </LinearLayout>
 

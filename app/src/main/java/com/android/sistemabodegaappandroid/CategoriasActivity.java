@@ -58,6 +58,9 @@ public class CategoriasActivity extends AppCompatActivity {
             toolbar.setNavigationOnClickListener(v -> finish());
         }
 
+        // Salida al pulgar, al pie de la lista (no tapa el FAB).
+        conectarVolver(this);
+
         adapter = new ArrayAdapter<Categoria>(this, R.layout.item_categoria,
                 new java.util.ArrayList<>()) {
             @Override
@@ -111,6 +114,17 @@ public class CategoriasActivity extends AppCompatActivity {
                 mostrarDialogoEdicion(categoria);
             }
         });
+    }
+
+    /**
+     * Conecta el botón Volver del pie. Es static y recibe la Activity para que
+     * la prueba de pantalla pueda ejercitarlo sin abrir la sesión cifrada.
+     */
+    static void conectarVolver(android.app.Activity actividad) {
+        View volver = actividad.findViewById(R.id.btnVolver);
+        if (volver != null) {
+            volver.setOnClickListener(v -> actividad.finish());
+        }
     }
 
     private void mostrarDialogoEdicion(Categoria categoria) {
