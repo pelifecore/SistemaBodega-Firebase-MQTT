@@ -14,8 +14,6 @@
         android:background="@color/primary"
         app:title="@string/title_informes"
         app:titleTextColor="@color/white"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/white"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -235,7 +233,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:clipToPadding="false"
-        android:paddingBottom="72dp"
+        android:paddingBottom="88dp"
         app:layout_constraintTop_toBottomOf="@id/containerFiltros"
         app:layout_constraintBottom_toTopOf="@id/btnExportarInforme"
         app:layout_constraintStart_toStartOf="parent"
@@ -261,7 +259,7 @@
         android:layout_width="0dp"
         android:layout_height="52dp"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="81dp"
+        android:layout_marginBottom="97dp"
         android:text="@string/btn_exportar_informe"
         app:backgroundTint="@color/primary"
         app:icon="@drawable/ic_check"
@@ -269,8 +267,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- Barra inferior compartida: 65dp (1dp de línea + 64dp). El botón queda
-         a 81dp del borde (16dp sobre la barra) y la lista reserva 72dp en su
+    <!-- Barra inferior compartida: 81dp (1dp de línea + 80dp). El botón queda
+         a 97dp del borde (16dp sobre la barra) y la lista reserva 88dp en su
          paddingBottom, por encima de la barra. -->
     <include
         layout="@layout/include_barra_inferior"

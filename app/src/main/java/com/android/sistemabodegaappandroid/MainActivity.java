@@ -88,14 +88,6 @@ public class MainActivity extends AppCompatActivity {
     private final TextView[] tvMovSub = new TextView[MAX_FILAS];
     private final TextView[] tvMovCantidad = new TextView[MAX_FILAS];
 
-    // Destinos de la barra inferior. Conservan el nombre del acceso del panel
-    // anterior (btnAdmin*) porque son el mismo módulo, ahora como destino fijo.
-    private View btnAdminProductos;
-    private View btnAdminMovimientos;
-    private View btnAdminEscanear;
-    private View btnAdminInformes;
-    private View btnAdminMas;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -121,7 +113,6 @@ public class MainActivity extends AppCompatActivity {
 
         enlazarVistas();
         crearBotonesInventario();
-        aplicarPermisosDeLaBarra();
         cargarInicio();
         precalentarEscaner();
     }
@@ -196,56 +187,51 @@ public class MainActivity extends AppCompatActivity {
             tvMovSub[i] = findViewById(idsSubMovimiento[i]);
             tvMovCantidad[i] = findViewById(idsCantidadMovimiento[i]);
         }
-
-        btnAdminProductos = findViewById(R.id.navProductos);
-        btnAdminMovimientos = findViewById(R.id.navMovimientos);
-        btnAdminEscanear = findViewById(R.id.navEscanear);
-        btnAdminInformes = findViewById(R.id.navInformes);
-        btnAdminMas = findViewById(R.id.navMas);
     }
 
     /**
      * Conecta la barra inferior con sus destinos.
      *
-     * El enlace, el resaltado del destino activo y la vuelta al tope al
-     * re-tocar viven en {@link BarraInferior}: el inicio es una pantalla más
-     * con la misma barra que las demás. Desde la barra se llega a
-     * {@link ProductosActivity}, a {@link InformesActivity}, al
-     * {@link BarcodeScannerActivity} y a {@link MasActivity}, y todas las
-     * pantallas de nivel superior usan este mismo enlace.
+     * El enlace, el resaltado del destino activo, el estado sin permiso y la
+     * vuelta al tope al re-tocar viven en {@link BarraInferior}: el inicio es
+     * una pantalla más con la misma barra que las demás.
+     *
+     * Antes esta pantalla gobernaba la barra a mano (btnAdminProductos, que
+     * abría ProductosActivity; btnAdminInformes) y ocultaba los destinos con
+     * mostrarSegunPermiso(btnAdminProductos, Permisos.PRODUCTOS). Eso reordenaba
+     * la barra según el rol; ahora BarraInferior.habilitar deshabilita el hueco
+     * en su sitio y el permiso se evalúa una sola vez.
      */
     private void crearBotonesInventario() {
         BarraInferior.conectar(this, findViewById(R.id.main), BarraInferior.INICIO);
     }
 
     /**
-     * RF-27: la barra solo ofrece los destinos que el rol tiene habilitados.
-     * «Más» queda siempre visible porque también lleva al cierre de sesión.
+     * Consulta si el rol en sesión tiene un permiso.
      *
-     * BarraInferior aplica este mismo mapeo al enlazar; acá se repite sobre
-     * los btnAdmin* del panel, que son las vistas propias de esta pantalla.
+     * Es estático porque lo consume la barra: la sesión se resuelve del
+     * contexto de la propia vista y la tabla de permisos queda en un solo
+     * lugar en vez de duplicarse por pantalla.
      */
-    private void aplicarPermisosDeLaBarra() {
-        mostrarSegunPermiso(btnAdminProductos, Permisos.PRODUCTOS);
-        mostrarSegunPermiso(btnAdminMovimientos, Permisos.MOVIMIENTOS);
-        mostrarSegunPermiso(btnAdminEscanear, Permisos.PRODUCTOS);
-        mostrarSegunPermiso(btnAdminInformes, Permisos.INFORMES);
-        btnAdminMas.setVisibility(View.VISIBLE);
+    public static boolean tienePermiso(View vista, String permiso) {
+        if (vista == null) {
+            return false;
+        }
+        return new SessionManager(vista.getContext()).tienePermiso(permiso);
     }
 
     /**
      * Muestra u oculta una vista según los permisos del rol en sesión.
      *
-     * Es estático porque también lo consume «Más» para sus filas: la sesión se
-     * resuelve del contexto de la propia vista y la tabla de permisos queda en
-     * un solo lugar en vez de duplicarse por pantalla.
+     * Lo usan las filas de «Más», que sí desaparecen cuando el rol no tiene el
+     * módulo. La barra inferior no oculta destinos: los deshabilita en su
+     * hueco (ver {@link BarraInferior#habilitar}).
      */
     public static void mostrarSegunPermiso(View vista, String permiso) {
         if (vista == null) {
             return;
         }
-        SessionManager sesion = new SessionManager(vista.getContext());
-        vista.setVisibility(sesion.tienePermiso(permiso) ? View.VISIBLE : View.GONE);
+        vista.setVisibility(tienePermiso(vista, permiso) ? View.VISIBLE : View.GONE);
     }
 
     /**

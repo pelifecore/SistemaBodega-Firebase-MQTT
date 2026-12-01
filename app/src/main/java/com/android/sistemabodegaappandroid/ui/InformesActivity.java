@@ -28,7 +28,6 @@ import com.android.sistemabodegaappandroid.util.AccesoModulo;
 import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.android.sistemabodegaappandroid.util.Permisos;
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
@@ -71,6 +70,9 @@ public class InformesActivity extends AppCompatActivity {
     private String tipoHistorial = "TODOS";
     private int tabActual = 0; // 0: Informe Stock, 1: Historial
 
+    /** Pestaña a abrir al entrar (0 stock, 1 historial). La barra no lo usa. */
+    public static final String EXTRA_TAB = "extra_tab";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,10 +91,8 @@ public class InformesActivity extends AppCompatActivity {
         dbHelper = new DatabaseHelper(this);
         productoDao = new ProductoDao(dbHelper);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbarInformes);
-        if (toolbar != null) {
-            toolbar.setNavigationOnClickListener(v -> finish());
-        }
+        // Informes es raíz: sin flecha de subida. La salida es la barra inferior.
+        // La pestaña de historial se abre por EXTRA_TAB, no por la barra.
 
         tvStatTotalProductos = findViewById(R.id.tvStatTotalProductos);
         tvStatStockBajo = findViewById(R.id.tvStatStockBajo);
@@ -121,6 +121,12 @@ public class InformesActivity extends AppCompatActivity {
 
         configurarSpinners();
         configurarBuscadorYTabs();
+
+        // Otro flujo puede pedir el historial; el listener deja la vista lista.
+        int tabPedido = getIntent().getIntExtra(EXTRA_TAB, 0);
+        if (tabPedido > 0 && tabPedido < tabLayout.getTabCount()) {
+            tabLayout.selectTab(tabLayout.getTabAt(tabPedido));
+        }
 
         btnExportar.setOnClickListener(v -> exportarInformeDialog());
     }

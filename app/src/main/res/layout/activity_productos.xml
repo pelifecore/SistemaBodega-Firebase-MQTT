@@ -17,8 +17,6 @@
         android:background="@color/primary"
         app:title="@string/title_productos"
         app:titleTextColor="@color/white"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:navigationIconTint="@color/white"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -131,7 +129,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="8dp"
         android:clipToPadding="false"
-        android:paddingBottom="104dp"
+        android:paddingBottom="120dp"
         app:layout_constraintTop_toBottomOf="@id/switchVerInactivos"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -169,7 +167,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="81dp"
+        android:layout_marginBottom="97dp"
         android:src="@android:drawable/ic_input_add"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -177,9 +175,9 @@
         app:backgroundTint="@color/primary"
         app:tint="@color/white"/>
 
-    <!-- Barra inferior compartida: 65dp de alto (1dp de línea + 64dp). El «+»
-         queda a 81dp (los 65dp de barra más 16dp de aire) y la lista reserva
-         104dp en su paddingBottom: la barra, su margen y el margen propio del
+    <!-- Barra inferior compartida: 81dp de alto (1dp de línea + 80dp). El «+»
+         queda a 97dp (los 81dp de barra más 16dp de aire) y la lista reserva
+         120dp en su paddingBottom: la barra, su margen y el margen propio del
          último ítem, para que la última tarjeta nunca quede cortada. -->
     <include
         layout="@layout/include_barra_inferior"

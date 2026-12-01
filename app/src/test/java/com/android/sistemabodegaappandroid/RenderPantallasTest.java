@@ -134,6 +134,8 @@ public class RenderPantallasTest {
         texto(v, R.id.tvAvisoCalidad, "2 productos no tienen costo de compra cargado:"
                 + " los informes de valor salen incompletos.");
 
+        // Inicio es el primer destino y el activo en esta pantalla.
+        BarraInferior.marcarDestino(v, BarraInferior.INICIO);
         guardar(v, "02-inicio");
     }
 
@@ -303,5 +305,19 @@ public class RenderPantallasTest {
         View v = inflar(R.layout.dialog_movimiento_stock);
         texto(v, R.id.tvStockActualDialog, "Stock actual: 24");
         guardar(v, "09-movimiento");
+    }
+
+    /**
+     * Un rol sin permiso de inventario: los cinco huecos siguen en su sitio y
+     * los que no puede usar quedan deshabilitados y atenuados, no ocultos.
+     */
+    @Test
+    public void barraSinPermiso() {
+        View v = inflar(R.layout.activity_mas);
+        BarraInferior.marcarDestino(v, BarraInferior.MAS);
+        BarraInferior.habilitar(v.findViewById(R.id.navProductos), false);
+        BarraInferior.habilitar(v.findViewById(R.id.navEscanear), false);
+        BarraInferior.habilitar(v.findViewById(R.id.navInformes), false);
+        guardar(v, "11-barra-sin-permiso");
     }
 }

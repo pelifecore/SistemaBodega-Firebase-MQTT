@@ -1,238 +1,262 @@
 <?xml version="1.0" encoding="utf-8"?>
-    <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
+<!--
+    Barra inferior única de la app: cinco destinos de posición fija.
+    Orden: Inicio · Productos · Escanear (acción central) · Informes · Más.
+    Los cinco huecos son iguales para todos los roles: un destino sin permiso
+    se deshabilita en BarraInferior, nunca desaparece, así que nada se reordena.
+    El color del estado activo lo pinta BarraInferior (pastilla primary + icono
+    blanco + etiqueta primary en negrita); los inactivos van en text_secondary.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical">
+
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="1dp"
+        android:background="@color/outline" />
+
+    <LinearLayout
+        android:id="@+id/barraInferior"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:background="@color/surface"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:orientation="vertical">
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/outline" />
-
+        <!-- Inicio -->
         <LinearLayout
-            android:id="@+id/barraInferior"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:background="@color/surface"
+            android:id="@+id/navInicio"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fondoNavInicio"
+                android:layout_width="64dp"
+                android:layout_height="32dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:rippleColor="@android:color/transparent"
+                app:strokeWidth="0dp">
+
+                <ImageView
+                    android:id="@+id/iconoNavInicio"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_nav_inicio"
+                    app:tint="@color/text_secondary" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/txtNavInicio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/nav_inicio"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Productos -->
+        <LinearLayout
+            android:id="@+id/navProductos"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fondoNavProductos"
+                android:layout_width="64dp"
+                android:layout_height="32dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:rippleColor="@android:color/transparent"
+                app:strokeWidth="0dp">
+
+                <ImageView
+                    android:id="@+id/iconoNavProductos"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_menu_productos"
+                    app:tint="@color/text_secondary" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/txtNavProductos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/nav_productos"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Escanear: acción central, no destino. Círculo de marca sin
+             elevación, icono en tinta y etiqueta neutra. Nunca se marca activo. -->
+        <LinearLayout
+            android:id="@+id/navEscanear"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
             android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-            <!-- Productos -->
-            <LinearLayout
-                android:id="@+id/navProductos"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="8dp">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/fondoNavProductos"
-                    android:layout_width="44dp"
-                    android:layout_height="26dp"
-                    app:cardBackgroundColor="@android:color/transparent"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@android:color/transparent"
-                    app:strokeWidth="0dp">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_menu_productos"
-                        app:tint="@color/seccion_productos" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:id="@+id/txtNavProductos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:maxLines="1"
-                    android:text="@string/nav_productos"
-                    android:textColor="@color/seccion_productos"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Movimientos -->
-            <LinearLayout
-                android:id="@+id/navMovimientos"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="8dp">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/fondoNavMovimientos"
-                    android:layout_width="44dp"
-                    android:layout_height="26dp"
-                    app:cardBackgroundColor="@android:color/transparent"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@android:color/transparent"
-                    app:strokeWidth="0dp">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_nav_movimientos"
-                        app:tint="@color/seccion_movimientos" />
-                </com.google.android.material.card.MaterialCardView>
-
-                <TextView
-                    android:id="@+id/txtNavMovimientos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:maxLines="1"
-                    android:text="@string/nav_movimientos"
-                    android:textColor="@color/seccion_movimientos"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Escanear: destino central, círculo elevado sobre la barra. -->
-            <LinearLayout
-                android:id="@+id/navEscanear"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
+            <!-- El círculo de 56dp vive en una fila de 32dp (la altura de la
+                 pastilla) para que su etiqueta quede a la misma altura que las
+                 demás; el círculo sobresale sin recortarse. -->
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="32dp"
                 android:clipChildren="false"
-                android:focusable="true"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
+                android:clipToPadding="false">
 
-                <FrameLayout
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/fondoNavEscanear"
                     android:layout_width="56dp"
                     android:layout_height="56dp"
-                    android:background="@drawable/fondo_escanear"
-                    android:elevation="6dp"
-                    android:translationY="-16dp">
+                    android:layout_gravity="center"
+                    app:cardBackgroundColor="@color/accent"
+                    app:cardCornerRadius="28dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/surface"
+                    app:strokeWidth="3dp">
 
                     <ImageView
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
+                        android:id="@+id/iconoNavEscanear"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:contentDescription="@string/nav_escanear"
                         android:src="@drawable/ic_barcode"
                         app:tint="@color/text_primary" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/txtNavEscanear"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="-14dp"
-                    android:maxLines="1"
-                    android:text="@string/nav_escanear"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Informes -->
-            <LinearLayout
-                android:id="@+id/navInformes"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="8dp">
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/fondoNavInformes"
-                    android:layout_width="44dp"
-                    android:layout_height="26dp"
-                    app:cardBackgroundColor="@android:color/transparent"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@android:color/transparent"
-                    app:strokeWidth="0dp">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_nav_informes"
-                        app:tint="@color/seccion_informes" />
                 </com.google.android.material.card.MaterialCardView>
+            </FrameLayout>
 
-                <TextView
-                    android:id="@+id/txtNavInformes"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:maxLines="1"
-                    android:text="@string/nav_informes"
-                    android:textColor="@color/seccion_informes"
-                    android:textSize="11sp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/txtNavEscanear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/nav_escanear"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
 
-            <!-- Más -->
-            <LinearLayout
-                android:id="@+id/navMas"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="8dp">
+        <!-- Informes -->
+        <LinearLayout
+            android:id="@+id/navInformes"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
 
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/fondoNavMas"
-                    android:layout_width="44dp"
-                    android:layout_height="26dp"
-                    app:cardBackgroundColor="@android:color/transparent"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:rippleColor="@android:color/transparent"
-                    app:strokeWidth="0dp">
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fondoNavInformes"
+                android:layout_width="64dp"
+                android:layout_height="32dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:rippleColor="@android:color/transparent"
+                app:strokeWidth="0dp">
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_nav_mas"
-                        app:tint="@color/seccion_mas" />
-                </com.google.android.material.card.MaterialCardView>
+                <ImageView
+                    android:id="@+id/iconoNavInformes"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_nav_informes"
+                    app:tint="@color/text_secondary" />
+            </com.google.android.material.card.MaterialCardView>
 
-                <TextView
-                    android:id="@+id/txtNavMas"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
-                    android:maxLines="1"
-                    android:text="@string/nav_mas"
-                    android:textColor="@color/seccion_mas"
-                    android:textSize="11sp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/txtNavInformes"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/nav_informes"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Más -->
+        <LinearLayout
+            android:id="@+id/navMas"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/fondoNavMas"
+                android:layout_width="64dp"
+                android:layout_height="32dp"
+                app:cardBackgroundColor="@android:color/transparent"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:rippleColor="@android:color/transparent"
+                app:strokeWidth="0dp">
+
+                <ImageView
+                    android:id="@+id/iconoNavMas"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_nav_mas"
+                    app:tint="@color/text_secondary" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/txtNavMas"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
+                android:text="@string/nav_mas"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
+</LinearLayout>

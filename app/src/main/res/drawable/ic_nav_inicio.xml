@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inicio: casa con techo y puerta. Monocromo, como el resto de la barra:
+     24dp y un solo relleno para que el tint pinte el estado. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <path
+        android:fillColor="@color/text_primary"
+        android:pathData="M12,3L2,12h3v8h5v-6h4v6h5v-8h3z" />
+</vector>

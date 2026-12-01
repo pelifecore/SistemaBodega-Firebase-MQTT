@@ -24,7 +24,6 @@ import com.android.sistemabodegaappandroid.session.SessionManager;
 import com.android.sistemabodegaappandroid.ui.MovimientoStockDialog;
 import com.android.sistemabodegaappandroid.ui.adapter.ProductoAdapter;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
@@ -98,7 +97,6 @@ public class ProductosActivity extends AppCompatActivity {
         switchVerInactivos = findViewById(R.id.switchVerInactivos);
         TextInputEditText etBuscar = findViewById(R.id.etBuscarProducto);
         com.google.android.material.textfield.TextInputLayout tilBuscar = findViewById(R.id.tilBuscarProducto);
-        MaterialToolbar toolbar = findViewById(R.id.toolbarProductos);
         FloatingActionButton fabAgregar = findViewById(R.id.fabAgregarProducto);
 
         if (tilBuscar != null) {
@@ -106,10 +104,7 @@ public class ProductosActivity extends AppCompatActivity {
                     startActivity(new Intent(ProductosActivity.this, com.android.sistemabodegaappandroid.ui.BarcodeScannerActivity.class)));
         }
 
-        // Navegación: la flecha del toolbar vuelve al panel principal.
-        if (toolbar != null) {
-            toolbar.setNavigationOnClickListener(v -> finish());
-        }
+        // Productos es raíz: sin flecha de subida. La salida es la barra inferior.
 
         adapter = new ProductoAdapter(this::mostrarOpcionesDelProducto);
         rvProductos.setLayoutManager(new LinearLayoutManager(this));

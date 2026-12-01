@@ -336,4 +336,10 @@
     <!-- Escáner: salida al alcance del pulgar. -->
     <string name="desc_volver_escaner">Volver</string>
     <string name="msg_consulta_producto_error">No se pudo consultar el producto. Intente de nuevo.</string>
+
+    <!-- Barra inferior: Inicio encabeza los cinco destinos y un destino sin
+         permiso se deshabilita en su hueco (sigue visible) en vez de
+         desaparecer y reordenar la barra. -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_sin_permiso">sin permiso para tu rol</string>
 </resources>
