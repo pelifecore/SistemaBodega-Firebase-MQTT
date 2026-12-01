@@ -168,12 +168,24 @@
         android:id="@+id/fabAgregarProducto"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="81dp"
         android:src="@android:drawable/ic_input_add"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         android:contentDescription="@string/add_producto"
         app:backgroundTint="@color/primary"
         app:tint="@color/white"/>
+
+    <!-- Barra inferior compartida: 65dp de alto (1dp de línea + 64dp). El «+»
+         queda a 81dp (los 65dp de barra más 16dp de aire) y la lista reserva
+         88dp en su paddingBottom, por encima de la barra. -->
+    <include
+        layout="@layout/include_barra_inferior"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

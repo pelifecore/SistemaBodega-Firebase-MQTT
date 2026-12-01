@@ -11,6 +11,8 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.sistemabodegaappandroid.util.BarraInferior;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -142,6 +144,8 @@ public class RenderPantallasTest {
         texto(v, R.id.tvContadorProveedores, "7");
         texto(v, R.id.tvContadorCategorias, "5");
         texto(v, R.id.tvContadorUsuarios, "4");
+        // El destino activo lo pinta BarraInferior en tiempo de ejecución.
+        BarraInferior.marcarDestino(v, BarraInferior.MAS);
         guardar(v, "10-mas");
     }
 
@@ -161,6 +165,8 @@ public class RenderPantallasTest {
             rv.setLayoutManager(new LinearLayoutManager(v.getContext()));
             rv.setAdapter(new AdapterDemo());
         }
+        // El destino activo lo pinta BarraInferior en tiempo de ejecución.
+        BarraInferior.marcarDestino(v, BarraInferior.PRODUCTOS);
         guardar(v, "03-productos");
     }
 
@@ -224,6 +230,8 @@ public class RenderPantallasTest {
         texto(v, R.id.tvStatTotalProductos, "12");
         texto(v, R.id.tvStatStockBajo, "2");
         texto(v, R.id.tvStatSinStock, "1");
+        // El destino activo lo pinta BarraInferior en tiempo de ejecución.
+        BarraInferior.marcarDestino(v, BarraInferior.INFORMES);
         guardar(v, "06-informes");
     }
 

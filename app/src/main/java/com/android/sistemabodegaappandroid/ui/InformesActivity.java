@@ -25,6 +25,7 @@ import com.android.sistemabodegaappandroid.model.Producto;
 import com.android.sistemabodegaappandroid.ui.adapter.InformeStockAdapter;
 import com.android.sistemabodegaappandroid.ui.adapter.MovimientoGeneralAdapter;
 import com.android.sistemabodegaappandroid.util.AccesoModulo;
+import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.android.sistemabodegaappandroid.util.Permisos;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -81,6 +82,9 @@ public class InformesActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_informes);
         EdgeToEdgeInsets.apply(this, findViewById(R.id.rootInformes));
+
+        // Barra inferior compartida, con «Informes» como destino activo.
+        BarraInferior.conectar(this, findViewById(R.id.rootInformes), BarraInferior.INFORMES);
 
         dbHelper = new DatabaseHelper(this);
         productoDao = new ProductoDao(dbHelper);

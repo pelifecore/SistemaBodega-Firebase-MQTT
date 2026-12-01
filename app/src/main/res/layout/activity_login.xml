@@ -14,16 +14,18 @@
         android:layout_height="wrap_content"
         android:padding="24dp">
 
-        <!-- Logo monocromo (caja con puerta y marca de carga) que la pantalla
-             tiñe con el color primario: no se duplica el color en el vector. -->
+        <!-- Logo real del Mercadito P&P: en el login se ve completo, con el
+             emblema y el texto, porque es la única pantalla donde hay espacio. -->
         <ImageView
             android:id="@+id/ivLogo"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginTop="48dp"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginTop="40dp"
+            android:background="@drawable/fondo_logo_cabecera"
+            android:padding="8dp"
+            android:clipToOutline="true"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_logo_bodega"
-            app:tint="@color/primary"
+            android:src="@drawable/logo_mercadito"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

@@ -30,6 +30,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
 import com.android.sistemabodegaappandroid.util.AccesoModulo;
+import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.Permisos;
 
 import java.util.ArrayList;
@@ -82,6 +83,10 @@ public class ProductosActivity extends AppCompatActivity {
 
         // El notch y las barras del sistema no deben tapar el contenido.
         EdgeToEdgeInsets.apply(this, findViewById(R.id.rootProductos));
+
+        // Barra inferior compartida: salir y volver al inicio se hace con el
+        // pulgar, desde abajo. «Productos» es el destino activo.
+        BarraInferior.conectar(this, findViewById(R.id.rootProductos), BarraInferior.PRODUCTOS);
 
         dbHelper = new DatabaseHelper(this);
         productoDao = new ProductoDao(dbHelper);

@@ -21,6 +21,7 @@ import com.android.sistemabodegaappandroid.ui.InformesActivity;
 import com.android.sistemabodegaappandroid.ui.MasActivity;
 import com.android.sistemabodegaappandroid.ui.UbicacionEmpresaActivity;
 import com.android.sistemabodegaappandroid.ui.admin.UserRoleAdminActivity;
+import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.android.sistemabodegaappandroid.util.Permisos;
 
@@ -164,23 +165,26 @@ public class MainActivity extends AppCompatActivity {
         btnAdminMas = findViewById(R.id.navMas);
     }
 
-    /** Conecta los destinos de la barra con su pantalla. */
+    /**
+     * Conecta la barra inferior con sus destinos.
+     *
+     * El enlace, el resaltado del destino activo y la vuelta al tope al
+     * re-tocar viven en {@link BarraInferior}: el inicio es una pantalla más
+     * con la misma barra que las demás. Desde la barra se llega a
+     * {@link ProductosActivity}, a {@link InformesActivity}, al
+     * {@link BarcodeScannerActivity} y a {@link MasActivity}, y todas las
+     * pantallas de nivel superior usan este mismo enlace.
+     */
     private void crearBotonesInventario() {
-        btnAdminProductos.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, ProductosActivity.class)));
-        btnAdminMovimientos.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, InformesActivity.class)));
-        btnAdminEscanear.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, BarcodeScannerActivity.class)));
-        btnAdminInformes.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, InformesActivity.class)));
-        btnAdminMas.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, MasActivity.class)));
+        BarraInferior.conectar(this, findViewById(R.id.main), BarraInferior.INICIO);
     }
 
     /**
      * RF-27: la barra solo ofrece los destinos que el rol tiene habilitados.
      * «Más» queda siempre visible porque también lleva al cierre de sesión.
+     *
+     * BarraInferior aplica este mismo mapeo al enlazar; acá se repite sobre
+     * los btnAdmin* del panel, que son las vistas propias de esta pantalla.
      */
     private void aplicarPermisosDeLaBarra() {
         mostrarSegunPermiso(btnAdminProductos, Permisos.PRODUCTOS);

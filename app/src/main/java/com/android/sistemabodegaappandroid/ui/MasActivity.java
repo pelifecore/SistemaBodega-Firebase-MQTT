@@ -10,13 +10,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.sistemabodegaappandroid.LoginActivity;
 import com.android.sistemabodegaappandroid.MainActivity;
-import com.android.sistemabodegaappandroid.ProductosActivity;
 import com.android.sistemabodegaappandroid.R;
 import com.android.sistemabodegaappandroid.db.DatabaseHelper;
 import com.android.sistemabodegaappandroid.db.ProveedorDao;
 import com.android.sistemabodegaappandroid.session.SessionManager;
+import com.android.sistemabodegaappandroid.util.BarraInferior;
 import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
-import com.android.sistemabodegaappandroid.util.Permisos;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
@@ -66,7 +65,8 @@ public class MasActivity extends AppCompatActivity {
                 filaUbicacion);
 
         conectarFilas();
-        configurarBarra();
+        // La barra es la misma que en el inicio; «Más» es el destino activo.
+        BarraInferior.conectar(this, findViewById(R.id.raizMas), BarraInferior.MAS);
         cargarContadores();
     }
 
@@ -81,28 +81,6 @@ public class MasActivity extends AppCompatActivity {
         filaUsuarios.setOnClickListener(v ->
                 startActivity(MainActivity.intentDeModulo(this, MainActivity.MODULO_USUARIOS)));
         filaCerrarSesion.setOnClickListener(v -> mostrarDialogoCerrarSesion());
-    }
-
-    /** La barra se comporta igual que en el inicio; «Más» es el destino actual. */
-    private void configurarBarra() {
-        View navProductos = findViewById(R.id.navProductos);
-        View navMovimientos = findViewById(R.id.navMovimientos);
-        View navEscanear = findViewById(R.id.navEscanear);
-        View navInformes = findViewById(R.id.navInformes);
-
-        MainActivity.mostrarSegunPermiso(navProductos, Permisos.PRODUCTOS);
-        MainActivity.mostrarSegunPermiso(navMovimientos, Permisos.MOVIMIENTOS);
-        MainActivity.mostrarSegunPermiso(navEscanear, Permisos.PRODUCTOS);
-        MainActivity.mostrarSegunPermiso(navInformes, Permisos.INFORMES);
-
-        navProductos.setOnClickListener(v ->
-                startActivity(new Intent(this, ProductosActivity.class)));
-        navMovimientos.setOnClickListener(v ->
-                startActivity(new Intent(this, InformesActivity.class)));
-        navEscanear.setOnClickListener(v ->
-                startActivity(new Intent(this, BarcodeScannerActivity.class)));
-        navInformes.setOnClickListener(v ->
-                startActivity(new Intent(this, InformesActivity.class)));
     }
 
     /** Cantidades reales de proveedores, categorías activas y usuarios. */

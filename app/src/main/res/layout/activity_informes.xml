@@ -261,10 +261,21 @@
         android:layout_width="0dp"
         android:layout_height="52dp"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="81dp"
         android:text="@string/btn_exportar_informe"
         app:backgroundTint="@color/primary"
         app:icon="@drawable/ic_check"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <!-- Barra inferior compartida: 65dp (1dp de línea + 64dp). El botón queda
+         a 81dp del borde (16dp sobre la barra) y la lista reserva 72dp en su
+         paddingBottom, por encima de la barra. -->
+    <include
+        layout="@layout/include_barra_inferior"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
