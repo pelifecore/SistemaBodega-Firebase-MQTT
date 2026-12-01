@@ -45,4 +45,8 @@
     <color name="borde_aviso">#F0DD9A</color>
     <!-- Texto del aviso de calidad de datos: marrón oscuro sobre el ámbar. -->
     <color name="aviso_texto">#5C4A12</color>
+
+    <!-- Cifra de stock bajo en Informes: 6.80:1 sobre #FFFFFF y 6.55:1 sobre #FFFAF4.
+         Reemplaza el literal #E65100, que daba 3.79:1 y no alcanzaba 4.5:1 a 18sp bold. -->
+    <color name="stock_bajo_texto">#8A4B00</color>
 </resources>
