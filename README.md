@@ -25,7 +25,7 @@ Proyecto académico de Programación Android (**IEI-093**).
 | Catálogo | Productos con SKU único, código de barras, categoría, proveedor, precio y stock; búsqueda por nombre o SKU; semáforo de stock bajo |
 | Movimientos | Entrada y salida de stock con cantidad, documento y motivo; la salida se rechaza si supera el stock disponible |
 | Escáner | Lectura de código de barras con la cámara, con registro directo de entrada o salida sin salir de la cámara |
-| Informes | Informe de stock con filtros por categoría y estado, historial general de movimientos y exportación del texto por compartir |
+| Informes | Informe de stock con filtros por categoría y estado, historial general de movimientos y exportación del informe a PDF (Descargas o, si el sistema no deja, el almacenamiento de la app) |
 | Módulos de apoyo | Categorías y proveedores, con validación de RUT |
 | Empresa | Ubicación del local en un mapa embebido y ruta en Google Maps |
 
@@ -61,6 +61,7 @@ el archivo que ya hace eso hoy y sirve de molde.
 | Lista nueva | Adaptador en `ui/adapter/`: `ListAdapter` + `DiffUtil` si el modelo ya existe, `RecyclerView.Adapter` simple si no |
 | Validación de formulario | En el `guardar()` de la pantalla; si la regla se repite, en `util/` como método estático (`util/ReglasAdmin` es el ejemplo) |
 | Contraseñas y sesión | `util/PasswordUtils` y `session/SessionManager` |
+| Compartir un archivo generado | `res/xml/file_paths.xml` + `FileProvider` con `FLAG_GRANT_READ_URI_PERMISSION`: ver `ui/InformesActivity.mostrarDialogoPdfDescargado` |
 | Datos de demostración | `util/DemoSeeder` (solo siembra con la base vacía) |
 | Dinero y fechas | `util/FormatoMoneda` para pesos sin decimales; el formato de fecha canónico es `yyyy-MM-dd HH:mm:ss` en UTC y lo comparten los DAO y las migraciones |
 
@@ -219,11 +220,12 @@ proveedores, productos y movimientos de ejemplo.
 ./gradlew :app:testDebugUnitTest
 ```
 
-**210 pruebas en 36 clases**, sin necesidad de dispositivo. Una parte verifica estructura y
-contratos leyendo el propio fuente (métodos, columnas, textos); otra comprueba lógica pura (hash de
-contraseñas, formato de moneda, reglas de permisos y de administración); y 16 clases corren con
-**Robolectric** contra SQLite real: informe con filtros, historial con el nombre del producto,
-rechazo de una salida mayor al stock y la migración v8 → v9.
+**215 pruebas en 37 clases**, sin necesidad de dispositivo. Una parte verifica estructura y
+contratos leyendo el propio fuente (métodos, columnas, textos, y también el orden del guardado del
+PDF en `InformePdfTest`); otra comprueba lógica pura (hash de contraseñas, formato de moneda,
+reglas de permisos y de administración); y 16 clases corren con **Robolectric** contra SQLite real:
+informe con filtros, historial con el nombre del producto, rechazo de una salida mayor al stock y la
+migración v8 → v9.
 
 Robolectric sí abre `Activity`, pero solo actividades de prueba que envuelven un layout: las
 pantallas reales no se levantan en la JVM porque `SessionManager` usa preferencias cifradas, que
