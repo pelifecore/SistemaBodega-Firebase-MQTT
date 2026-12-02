@@ -351,21 +351,27 @@ public class InformesActivity extends AppCompatActivity {
         final int catId = idCategoriaSeleccionada;
         final String estado = estadoSeleccionado;
 
-        Toast.makeText(this, "Generando informe PDF...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.informe_pdf_generando), Toast.LENGTH_SHORT).show();
 
         consultas.pedir(0, () -> {
             List<Producto> productos = productoDao.getInformeProductos(catId, estado, busqueda);
             if (productos.isEmpty()) {
+                avisar(getString(R.string.informe_pdf_sin_productos));
                 return null;
             }
+            // generarDocumentoPdf avisa su propio error de escritura
             return generarDocumentoPdf(productos);
         }, pdfFile -> {
-            if (isFinishing() || isDestroyed()) return;
-            if (pdfFile == null) {
-                Toast.makeText(InformesActivity.this, "No hay productos para exportar en el informe PDF", Toast.LENGTH_LONG).show();
-                return;
-            }
+            if (pdfFile == null || isFinishing() || isDestroyed()) return;
             mostrarDialogoPdfDescargado(pdfFile);
+        });
+    }
+
+    /** Muestra un aviso desde cualquier hilo, descartado si la pantalla ya se fue. */
+    private void avisar(String mensaje) {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            Toast.makeText(this, mensaje, Toast.LENGTH_LONG).show();
         });
     }
 
@@ -491,39 +497,67 @@ public class InformesActivity extends AppCompatActivity {
             pdfDocument.finishPage(page);
         }
 
-        // Guardar archivo PDF en la carpeta de descargas pública del dispositivo
-        File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-        if (!downloadsDir.exists()) {
-            downloadsDir.mkdirs();
+        String fileName = "Informe_Stock_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".pdf";
+
+        try {
+            File pdfFile = guardarPdf(pdfDocument, fileName);
+            if (pdfFile == null) {
+                avisar(getString(R.string.informe_pdf_no_se_pudo_guardar));
+            }
+            return pdfFile;
+        } finally {
+            // El cierre va después de escribir: PdfDocument.writeTo lanza
+            // IllegalStateException si el documento ya está cerrado, y esa
+            // excepción la traga el executor de consultas sin avisar.
+            pdfDocument.close();
+        }
+    }
+
+    /**
+     * Escribe el PDF en Descargas y, si el sistema no deja escribir ahí, en el
+     * almacenamiento de la app. Las dos rutas están declaradas en
+     * res/xml/file_paths.xml, así que el FileProvider puede compartirlas.
+     *
+     * @return el archivo guardado o null si ninguna ubicación aceptó la escritura.
+     */
+    private File guardarPdf(PdfDocument pdfDocument, String fileName) {
+        List<File> destinos = new ArrayList<>();
+        File descargas = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        destinos.add(new File(descargas, fileName));
+
+        File interno = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        if (interno != null) {
+            destinos.add(new File(interno, fileName));
         }
 
-        String fileName = "Informe_Stock_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".pdf";
-        File pdfFile = new File(downloadsDir, fileName);
-
-        try (FileOutputStream fos = new FileOutputStream(pdfFile)) {
-            pdfDocument.writeTo(fos);
-            pdfDocument.close();
-            return pdfFile;
-        } catch (IOException e) {
-            pdfDocument.close();
-            // Fallback al directorio privado de archivos si la carpeta pública no se puede escribir
-            File fallbackDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-            File fallbackFile = new File(fallbackDir, fileName);
-            try (FileOutputStream fos = new FileOutputStream(fallbackFile)) {
+        for (File destino : destinos) {
+            File carpeta = destino.getParentFile();
+            if (carpeta != null && !carpeta.exists()) {
+                carpeta.mkdirs();
+            }
+            try (FileOutputStream fos = new FileOutputStream(destino)) {
                 pdfDocument.writeTo(fos);
-                return fallbackFile;
-            } catch (IOException ex) {
-                return null;
+                return destino;
+            } catch (IOException e) {
+                // scoped storage: probamos con la siguiente ubicación
             }
         }
+        return null;
     }
 
     private void mostrarDialogoPdfDescargado(File pdfFile) {
         Uri fileUri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", pdfFile);
 
+        // El archivo puede haber caído en Descargas o en el almacenamiento de la
+        // app: decir "Descargas" cuando no es cierto deja al usuario buscando.
+        String descargas = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getAbsolutePath();
+        String ubicacion = getString(pdfFile.getAbsolutePath().startsWith(descargas)
+                ? R.string.informe_pdf_ubicacion_descargas
+                : R.string.informe_pdf_ubicacion_app);
+
         new MaterialAlertDialogBuilder(this)
                 .setTitle("Informe PDF Descargado")
-                .setMessage("El informe de stock en formato PDF se guardó correctamente en su dispositivo:\n\n📁 " + pdfFile.getName() + "\nUbicación: Descargas")
+                .setMessage("El informe de stock en formato PDF se guardó correctamente en su dispositivo:\n\n📁 " + pdfFile.getName() + "\nUbicación: " + ubicacion)
                 .setPositiveButton("Abrir PDF", (dialog, which) -> {
                     Intent intent = new Intent(Intent.ACTION_VIEW);
                     intent.setDataAndType(fileUri, "application/pdf");
