@@ -37,6 +37,8 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import javax.net.ssl.SSLSocketFactory;
+
 public class NubeMqttActivity extends AppCompatActivity {
 
     // Variables Firebase
@@ -55,8 +57,9 @@ public class NubeMqttActivity extends AppCompatActivity {
                 }
             });
 
-    // Variables MQTT
-    private static final String BROKER_URL = "tcp://broker.hivemq.com:1883";
+    // Variables MQTT (puerto SSL 8883 para evitar bloqueos de red móvil + respaldo)
+    private static final String BROKER_PRINCIPAL = "ssl://broker.hivemq.com:8883";
+    private static final String BROKER_RESPALDO = "tcp://test.mosquitto.org:1883";
     private static final String TOPICO = "santotomas/bodega/alertas";
     private MqttClient mqttClient;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -82,7 +85,6 @@ public class NubeMqttActivity extends AppCompatActivity {
 
         dbRef = FirebaseDatabase.getInstance().getReference("solicitudes_bodega");
 
-        // Evento para abrir el escáner
         btnEscanearFirebase.setOnClickListener(v -> {
             ScanOptions options = new ScanOptions();
             options.setPrompt("Escanea el codigo de barras del producto");
@@ -160,43 +162,56 @@ public class NubeMqttActivity extends AppCompatActivity {
 
     // --- MÉTODOS MQTT ---
     private void conectarMqtt() {
+        runOnUiThread(() -> tvEstadoMqtt.setText("Estado MQTT: Conectando..."));
         executor.execute(() -> {
-            try {
-                String clientId = "AndroidBodega_" + UUID.randomUUID().toString().substring(0, 8);
-                mqttClient = new MqttClient(BROKER_URL, clientId, new MemoryPersistence());
-
-                MqttConnectOptions options = new MqttConnectOptions();
-                options.setCleanSession(true);
-                options.setAutomaticReconnect(true);
-
-                mqttClient.setCallback(new MqttCallback() {
-                    @Override
-                    public void connectionLost(Throwable cause) {
-                        runOnUiThread(() -> tvEstadoMqtt.setText("Estado MQTT: Desconectado"));
-                    }
-
-                    @Override
-                    public void messageArrived(String topic, MqttMessage message) {
-                        String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
-                        runOnUiThread(() -> {
-                            String actual = tvMensajesRecibidosMqtt.getText().toString();
-                            if (actual.equals("Esperando mensajes...")) actual = "";
-                            tvMensajesRecibidosMqtt.setText("[" + topic + "]: " + payload + "\n" + actual);
-                        });
-                    }
-
-                    @Override
-                    public void deliveryComplete(IMqttDeliveryToken token) {}
-                });
-
-                mqttClient.connect(options);
-                mqttClient.subscribe(TOPICO, 1);
-
-                runOnUiThread(() -> tvEstadoMqtt.setText("Estado MQTT: Conectado (" + TOPICO + ")"));
-            } catch (Exception e) {
-                runOnUiThread(() -> tvEstadoMqtt.setText("Error MQTT: " + e.getMessage()));
+            if (!intentarConexion(BROKER_PRINCIPAL, true)) {
+                intentarConexion(BROKER_RESPALDO, false);
             }
         });
+    }
+
+    private boolean intentarConexion(String brokerUrl, boolean usarSsl) {
+        try {
+            String clientId = "AndroidBodega_" + UUID.randomUUID().toString().substring(0, 8);
+            mqttClient = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
+
+            MqttConnectOptions options = new MqttConnectOptions();
+            options.setCleanSession(true);
+            options.setAutomaticReconnect(true);
+            options.setConnectionTimeout(10);
+            if (usarSsl) {
+                options.setSocketFactory(SSLSocketFactory.getDefault());
+            }
+
+            mqttClient.setCallback(new MqttCallback() {
+                @Override
+                public void connectionLost(Throwable cause) {
+                    runOnUiThread(() -> tvEstadoMqtt.setText("Estado MQTT: Desconectado"));
+                }
+
+                @Override
+                public void messageArrived(String topic, MqttMessage message) {
+                    String payload = new String(message.getPayload(), StandardCharsets.UTF_8);
+                    runOnUiThread(() -> {
+                        String actual = tvMensajesRecibidosMqtt.getText().toString();
+                        if (actual.equals("Esperando mensajes...")) actual = "";
+                        tvMensajesRecibidosMqtt.setText("[" + topic + "]: " + payload + "\n" + actual);
+                    });
+                }
+
+                @Override
+                public void deliveryComplete(IMqttDeliveryToken token) {}
+            });
+
+            mqttClient.connect(options);
+            mqttClient.subscribe(TOPICO, 1);
+
+            runOnUiThread(() -> tvEstadoMqtt.setText("Estado MQTT: Conectado (" + TOPICO + ")"));
+            return true;
+        } catch (Exception e) {
+            runOnUiThread(() -> tvEstadoMqtt.setText("Error MQTT: " + e.getMessage()));
+            return false;
+        }
     }
 
     private void publicarMensajeMqtt() {
