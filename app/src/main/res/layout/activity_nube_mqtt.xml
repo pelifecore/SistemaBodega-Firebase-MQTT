@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1. Base de Datos Firebase (Bodega)"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etFirebaseCodigo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Codigo Producto (ej. ABA-001)" />
+
+            <ImageButton
+                android:id="@+id/btnEscanearFirebase"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/primary_dark"
+                android:contentDescription="Escanear codigo"
+                android:src="@drawable/ic_scan"
+                app:tint="@color/white" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/etFirebaseDetalle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Detalle o Cantidad solicitada" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnEnviarFirebase"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="Enviar a Firebase" />
+
+            <Button
+                android:id="@+id/btnLeerFirebase"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:text="Cargar Lista" />
+        </LinearLayout>
+
+        <ListView
+            android:id="@+id/lvDatosFirebase"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="8dp"
+            android:background="#F5F5F5" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginVertical="16dp"
+            android:background="#CCCCCC" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2. Mensajeria Broker MQTT"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvEstadoMqtt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Estado MQTT: Desconectado"
+            android:textStyle="italic" />
+
+        <EditText
+            android:id="@+id/etMqttMensaje"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Escribe mensaje para el topico de bodega..." />
+
+        <Button
+            android:id="@+id/btnEnviarMqtt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Publicar Mensaje MQTT" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Mensajes recibidos del Broker:"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvMensajesRecibidosMqtt"
+            android:layout_width="match_parent"
+            android:layout_height="140dp"
+            android:layout_marginTop="4dp"
+            android:background="#EFEFEF"
+            android:padding="8dp"
+            android:text="Esperando mensajes..." />
+
+        <Button
+            android:id="@+id/btnVolverNubeMqtt"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="#555555"
+            android:text="Volver"
+            android:textColor="@color/white" />
+
+    </LinearLayout>
+</ScrollView>

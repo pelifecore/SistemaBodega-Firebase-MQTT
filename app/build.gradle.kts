@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -74,6 +75,14 @@ dependencies {
     implementation(libs.lifecycle.livedata)
     implementation(libs.security.crypto)
     implementation(libs.zxing.embedded)
+
+    // Firebase Realtime Database
+    implementation(platform("com.google.firebase:firebase-bom:33.5.1"))
+    implementation("com.google.firebase:firebase-database")
+
+    // Cliente MQTT (Eclipse Paho)
+    implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
+
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     androidTestImplementation(libs.espresso.core)

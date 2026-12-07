@@ -349,6 +349,14 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Acceso a Firebase y MQTT (Admin) -->
+            <Button
+                android:id="@+id/btnAbrirNubeMqtt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Firebase y MQTT (Admin)" />
+
             <!-- Cerrar sesión: última fila, en rojo sobre superficie de alerta. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/filaCerrarSesion"

@@ -8,6 +8,9 @@ import android.widget.TextView;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.widget.Button;
+import com.android.sistemabodegaappandroid.ui.admin.NubeMqttActivity;
+
 import com.android.sistemabodegaappandroid.LoginActivity;
 import com.android.sistemabodegaappandroid.MainActivity;
 import com.android.sistemabodegaappandroid.R;
@@ -19,6 +22,7 @@ import com.android.sistemabodegaappandroid.util.EdgeToEdgeInsets;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+
 
 /**
  * Pantalla «Más»: los módulos de administración que no entran en la barra.
@@ -81,6 +85,14 @@ public class MasActivity extends AppCompatActivity {
         // La barra es la misma que en el inicio; «Más» es el destino activo.
         BarraInferior.conectar(this, findViewById(R.id.raizMas), BarraInferior.MAS);
         cargarContadores();
+
+        Button btnAbrirNubeMqtt = findViewById(R.id.btnAbrirNubeMqtt);
+        if (btnAbrirNubeMqtt != null) {
+            btnAbrirNubeMqtt.setVisibility(filaUsuarios.getVisibility());
+            btnAbrirNubeMqtt.setOnClickListener(v ->
+                    startActivity(new Intent(MasActivity.this, NubeMqttActivity.class))
+            );
+        }
     }
 
     /** Abre el módulo de cada fila; la actividad destino revalida su permiso. */

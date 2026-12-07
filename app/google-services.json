@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "355782023112",
+    "firebase_url": "https://sistemabodegaappandroid-default-rtdb.firebaseio.com",
+    "project_id": "sistemabodegaappandroid",
+    "storage_bucket": "sistemabodegaappandroid.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:355782023112:android:c71840ca3fab011b5392fd",
+        "android_client_info": {
+          "package_name": "com.android.sistemabodegaappandroid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD8qXtVtobfU1DeP1pS42n2XgdCz3T7ubA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
